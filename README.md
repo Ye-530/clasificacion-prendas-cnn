@@ -2,13 +2,13 @@
 
 Proyecto final de Deep Learning de la UMSS. Una red convolucional entrenada con PyTorch clasifica una imagen de 28 × 28 píxeles en una de las diez categorías de Fashion-MNIST. En las 10.000 imágenes de prueba obtuvo un **87,87 % de exactitud** y un **F1 macro de 0,8764**.
 
-![La prenda original y una ampliación de sus píxeles en el recorrido de la CNN](demo/vista-general.png)
+![La imagen, los mapas, un cálculo de MaxPool y las diez probabilidades en una sola pantalla](demo/vista-general.png)
 
 ## Probar la demo
 
-Abre `demo/Explorador_CNN.html` desde la carpeta extraída y pulsa **Ver recorrido**. La animación sigue una sola prenda en cinco etapas. Puedes pausarla o saltar a una etapa pulsando su nombre. En **Cambiar prenda** hay seis ejemplos y un selector para las 10.000 imágenes de prueba.
+Abre `demo/Explorador_CNN.html` desde la carpeta extraída. La imagen, los dos bloques, el vector y la predicción aparecen juntos. El marco amarillo indica qué zona de la prenda influye en la casilla elegida del segundo bloque. El cálculo de MaxPool muestra cuál de cuatro valores llega al vector.
 
-En **Explorar detalles** puedes cambiar el filtro, tapar el centro de la imagen, revelar la etiqueta real o abrir la **Lupa de capas** para ver el cálculo. **Modo exposición** amplía la vista para proyectarla. La demo funciona sin conexión y sin instalar Python.
+Escribe un índice de 0 a 9999 en **Prenda n.º**, usa **Animar** para mover el marco o activa **Tapar centro** para comparar el resultado con la imagen original. Las diez probabilidades y la etiqueta real se actualizan en la misma pantalla. La demo funciona sin conexión y sin instalar Python.
 
 La entrega preparada para llevar a clase está disponible como `Entrega_Final_Prendas.zip`. [Descargar el ZIP de la entrega](https://github.com/Ye-530/clasificacion-prendas-cnn/releases/latest/download/Entrega_Final_Prendas.zip)
 
@@ -27,7 +27,7 @@ En Jupyter puedes elegir **Ejecutar todo** para entrenar y evaluar las dos confi
 
 ## Comprobar la demo
 
-Para repetir las pruebas del mapa y la lupa desde la raíz del proyecto, instala Playwright con `python -m pip install playwright`, ejecuta `python -m playwright install chromium` y después `python -m unittest discover -s tests`. Las pruebas abren el HTML con la conexión desactivada.
+Para repetir las pruebas de la demo desde la raíz del proyecto, instala Playwright con `python -m pip install playwright`, ejecuta `python -m playwright install chromium` y después `python -m unittest discover -s tests`. Las pruebas abren el HTML con la conexión desactivada.
 
 ## Datos y fuentes
 

@@ -4,173 +4,74 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Explorador de capas · Fashion-MNIST</title>
 <style>
-:root{--paper:#f4f4ee;--ink:#152c2b;--dim:#48615a;--line:#c9d3c7;--green:#145c48;--lime:#d8ef9f;--black:#0d1719;--white:#fffef8;--mono:"IBM Plex Mono",Consolas,monospace;--sans:"Inter","Segoe UI",Arial,sans-serif}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.48 var(--sans)}button,input,select{font:inherit}button,select{cursor:pointer}button,input,select{border:1px solid #a7b6a8;border-radius:5px;color:var(--ink);background:var(--white);padding:.42rem .68rem}button:hover:not(:disabled){border-color:var(--green);background:#e5efdf}button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid #c37124;outline-offset:3px}button:disabled{opacity:.4;cursor:default}[hidden]{display:none!important}
-.wrap{max-width:1240px;margin:auto;padding:0 clamp(16px,3.4vw,52px) 28px}header{padding:24px 0 17px;display:flex;align-items:center;gap:12px;justify-content:space-between;border-bottom:1px solid var(--line)}header strong{font:600 15px var(--sans);letter-spacing:.02em}header span{font:12px var(--mono);color:var(--dim)}h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,4.4vw,58px);letter-spacing:-.06em;line-height:1.02;margin:24px 0 7px;font-weight:650}h2{font-size:24px;line-height:1.15;letter-spacing:-.035em}h3{font-size:16px}.lead{color:var(--dim);margin-bottom:22px}
-.layout{display:grid;grid-template-columns:minmax(210px,.68fr) minmax(0,1.7fr);gap:clamp(16px,2.6vw,38px);align-items:start}.source{background:var(--ink);color:var(--white);border-radius:10px;padding:18px}.sourceHead,.between{display:flex;justify-content:space-between;align-items:center;gap:10px}.sourceHead{margin-bottom:12px}.sourceHead span,.meta,.micro{font:12px var(--mono)}.sourceHead span{color:var(--lime)}.black{background:#000;display:flex;align-items:center;justify-content:center;border-radius:6px;overflow:hidden}canvas{image-rendering:pixelated;display:block}#original{width:min(100%,270px);height:auto}.source .meta{color:#cee0d2;margin-top:12px}.controls{margin-top:18px}.controls label{font-size:14px;font-weight:650}.formrow{display:flex;align-items:stretch;gap:5px;margin:6px 0 8px}.formrow input{min-width:0;flex:1}.preset{display:flex;gap:6px;flex-wrap:wrap}.preset button{font-size:13px}.labelResult{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.labelResult output{display:block;font-weight:650;margin-top:5px;color:var(--green)}
-nav{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:15px;border:1px solid var(--line);border-radius:6px;overflow:hidden}nav button{border:none;border-right:1px solid var(--line);border-radius:0;background:#fffef8;font-size:14px;font-weight:600;padding:11px 4px}nav button:last-child{border:0}nav button[aria-pressed=true],.modes button[aria-pressed=true]{background:var(--ink);color:var(--white)}.panel{padding:clamp(14px,2vw,24px);background:var(--white);border:1px solid var(--line);border-radius:9px}.panel p{color:var(--dim);font-size:15px}.expl{margin:7px 0 14px;max-width:70ch}.modes{display:flex;gap:5px;margin-bottom:10px;flex-wrap:wrap}.modes button{font-size:13px;font-weight:600}.diagram{display:grid;grid-template-columns:minmax(165px,1.02fr) minmax(160px,1fr);gap:clamp(10px,2vw,25px);margin-top:10px;align-items:start}.mapimage{display:flex;justify-content:center;background:var(--black);border-radius:6px;overflow:hidden}.mapimage canvas{width:100%;max-width:256px;height:auto;cursor:crosshair}.visualTitle{font-weight:650;font-size:14px;margin:8px 0}.scale{display:flex;align-items:center;justify-content:space-between;font:11px var(--mono);color:var(--dim);margin-top:6px}.ramp{height:6px;border-radius:3px;margin:8px 0 1px;background:linear-gradient(90deg,#eb866b 0%,#10191d 50%,#5fb4a5 75%,#eff3a0 100%)}.ramp.pos{background:linear-gradient(90deg,#10191d,#5fb4a5,#eff3a0)}.gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.thumb{padding:0;position:relative;border:2px solid transparent;background:var(--black);border-radius:3px;overflow:hidden;min-width:0}.thumb canvas{width:100%;aspect-ratio:1}.thumb b{position:absolute;right:1px;bottom:0;background:#0d181bd9;color:white;font:10px var(--mono);padding:0 3px}.thumb[aria-pressed=true]{border-color:#b77726;box-shadow:0 0 0 1px #b77726}.gallery.many{grid-template-columns:repeat(8,minmax(0,1fr))}.thumb:hover:not(:disabled){background:var(--black)}
-.readout{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}.readout p{margin-top:5px}.raw{font:14px var(--mono);color:var(--green);font-weight:600}.bottom{display:flex;justify-content:space-between;gap:8px;margin-top:14px}.primary{background:var(--green);color:#fff;border-color:var(--green)}.primary:hover:not(:disabled){color:var(--ink)}.prob{display:grid;grid-template-columns:85px 1fr 66px;gap:10px;align-items:center;margin:6px 0;font-size:14px}.track{background:#e3e9df;height:11px;border-radius:2px;overflow:hidden}.fill{height:100%;background:#78a698}.best .fill{background:var(--green)}.best{font-weight:700}.num{font:12px var(--mono);text-align:right}.flatCanvas{width:100%;height:150px;background:var(--black);border-radius:4px}.status{font-size:13px;color:#8a3826;margin-top:5px}.legend{color:var(--dim);font-size:13px}.credits{margin-top:22px;border-top:1px solid var(--line);padding-top:10px;color:var(--dim);font-size:12px}a{color:var(--green)}.steptext{font:12px var(--mono);color:var(--dim)}
-@media(max-width:850px){.wrap{padding-left:15px;padding-right:15px}.layout{grid-template-columns:210px minmax(0,1fr);gap:14px}.diagram{grid-template-columns:minmax(130px,1fr) minmax(125px,1fr)}.gallery.many{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:660px){header{padding-top:14px}.layout{grid-template-columns:1fr}.left{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}.source{padding:10px}.sourceHead{display:block}.source h2{font-size:19px}.controls{margin-top:0}.formrow{flex-wrap:wrap}.labelResult{margin-top:8px}.source .meta{font-size:10px}.diagram{grid-template-columns:1fr 1fr}.gallery.many{grid-template-columns:repeat(4,minmax(0,1fr))}.lead{font-size:14px}nav button{font-size:12px}.panel{padding:12px}.prob{grid-template-columns:78px 1fr 60px}}
-.kernel{margin-top:12px;font-size:14px}.kernel summary{cursor:pointer;font-weight:650;color:var(--green)}.kernel label{display:block;margin-top:8px}.kernel select{font-size:13px;margin-left:4px}.matrices{display:flex;flex-wrap:wrap;gap:20px;margin:9px 0}.matrix{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:3px}.matrix span{padding:4px 5px;text-align:right;background:#e9ede4;font:12px var(--mono)}
-:root{--paper:#f2f5f7;--ink:#172e41;--green:#18586b;--dim:#496071;--line:#c8d5db;--white:#fff;--screen:#172b44;--cyan:#95e9e9;--gold:#ffce76}
-.wrap{max-width:1320px}.layout{grid-template-columns:minmax(0,2.35fr) minmax(255px,.88fr);gap:22px}.detail{grid-column:1/-1;border-top:1px solid var(--line);padding-top:20px}.detail>h2{margin-bottom:14px}.bench{min-width:0;background:var(--screen);color:#f4f8fc;border-radius:12px;padding:clamp(14px,2.3vw,29px);box-shadow:inset 0 1px 0 #50617a}.benchTop{display:flex;justify-content:space-between;align-items:center;gap:8px}.instrument{font-size:.85rem;color:#bcd1df;margin-bottom:2px}.bench h2{font-size:clamp(22px,2.5vw,34px)}#play{background:var(--cyan);color:#123443;border:0;font-weight:700;padding:.65em .9em;white-space:nowrap}#play:hover{background:#d6ffff}
-.route{display:flex;gap:3px;margin:19px 0 16px;flex-wrap:wrap}.route button{border:0;border-top:3px solid #52677e;background:transparent;color:#c9d8e6;font-size:12px;font-weight:600;border-radius:0;padding:6px 2px 2px;flex:1 1 auto}.route button[aria-current=step]{border-color:var(--gold);color:var(--gold)}.route button:hover{background:#30445b;color:#fff}.scene{display:grid;grid-template-columns:minmax(0,1fr) minmax(112px,.77fr) minmax(0,1fr);align-items:center;gap:clamp(8px,1.5vw,18px);padding:10px 0}.scene figure{margin:0;min-width:0}.scene figcaption,.operator>span{font-size:14px;font-weight:650}.scene figure canvas{width:100%;height:auto;aspect-ratio:1;background:#0f1b26;border:1px solid #536b80;border-radius:5px;margin:6px 0}.scene #scanInput{cursor:crosshair;touch-action:pan-y}.scene small{font:12px/1.35 var(--mono);color:#c3d6e1}.scene .operator{align-self:center;text-align:center;position:relative}.operator>span{display:block;color:#fff}.operator:before,.operator:after{content:"";position:absolute;top:50%;height:2px;width:9%;background:var(--cyan)}.operator:before{left:-9%}.operator:after{right:-9%;background:var(--gold)}
-#opValues{display:grid;gap:3px;margin:8px auto;width:min(100%,158px);min-height:60px;align-content:center}#opValues span{border-radius:3px;font:600 clamp(10px,1vw,14px)/1.4 var(--mono);padding:5px 0;border:1px solid #4b6274;color:#f8fbff;background:#293f56}#opValues .weightNeg{background:#523e48}#opValues .weightPos{background:#1f5158}#opValues .winner{background:var(--gold);color:#1c2638;border-color:var(--gold)}#opValues .single{font-size:clamp(14px,1.6vw,21px);padding:8px 2px}.sceneNote{color:#e5eff5;font-size:15px;line-height:1.45;min-height:3em;margin:8px 0 15px}
-.transport{display:grid;grid-template-columns:1fr auto;gap:4px 8px;border-top:1px solid #455a70;padding-top:12px}.transport>label{font-size:14px}.transport output{font:13px var(--mono);color:var(--gold);align-self:center}.transport input{grid-column:1/-1;display:block;width:100%;height:24px;padding:0;margin:0;accent-color:var(--gold);cursor:pointer}.playOptions{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:6px 13px;font-size:13px;color:#d7e6ef}.playOptions select,.playOptions button{background:#233b53;color:#f4f8fc;border:1px solid #688093;padding:3px 6px}.playOptions button{margin-left:auto}.playOptions button:hover{color:var(--ink)}
-.left{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}.source{border-radius:0;background:#e2edf0;color:var(--ink);padding:17px}.sourceHead h2{font-size:20px}.sourceHead span{color:var(--dim)}.experiment{display:grid;grid-template-columns:minmax(75px,1.15fr) minmax(85px,1fr);gap:12px;align-items:center}.cloth{position:relative;width:100%}#original{width:100%;max-width:none}#original.edit{cursor:crosshair;touch-action:none}#maskBox{position:absolute;pointer-events:none;border:2px dashed var(--gold)}#maskHelp,#reference{font-size:13px;line-height:1.4;color:#405a6b}#maskHelp{margin-top:6px}#maskToggle{font-size:13px;font-weight:650}.compare{margin-top:13px}#liveGuess{font-weight:650}.meter{height:5px;margin:6px 0;background:#c1d2d8}.meter i{height:100%;display:block;background:var(--green);transition:width .18s}.controls{padding:12px 17px 16px;margin:0}.black{background:#000}.detail .panel{max-width:none}
-@media(max-width:940px){.layout{grid-template-columns:minmax(0,1.9fr) minmax(215px,.85fr);gap:12px}.bench{padding:16px}.scene{grid-template-columns:minmax(0,1fr) minmax(80px,.8fr) minmax(0,1fr);gap:8px}.scene small{font-size:11px}.experiment{gap:7px}.source{padding:12px}}
-@media(max-width:730px){.layout{grid-template-columns:1fr}.left{display:grid;grid-template-columns:1.15fr 1fr;gap:0}.sourceHead{display:flex}.detail{grid-column:1}.source .experiment{grid-template-columns:minmax(65px,.9fr) minmax(85px,1fr)}.bench{padding:16px}.scene{grid-template-columns:minmax(0,1fr) minmax(78px,.75fr) minmax(0,1fr)}}
-@media(max-width:490px){.left{display:block}.wrap{padding-inline:10px}.bench{padding:12px}.route{margin:14px 0 7px;display:grid;grid-template-columns:repeat(4,1fr)}.scene{gap:6px}.scene figcaption,.operator>span{font-size:12px}.scene small{font-size:10px}.sceneNote{font-size:14px}.transport output{font-size:11px}.source .experiment{grid-template-columns:110px minmax(0,1fr)}.source{padding:14px}.benchTop{align-items:end}#play{font-size:13px}.operator:before,.operator:after{width:5%}.operator:before{left:-5%}.operator:after{right:-5%}.diagram{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
-.route button canvas{display:block;width:min(100%,58px);height:35px;margin:0 auto 3px;image-rendering:pixelated}.route{flex-wrap:nowrap}.route button{flex:1 1 0;min-width:0}
-@media(max-width:490px){.route{grid-template-columns:repeat(9,minmax(0,1fr));column-gap:2px}.route button{font-size:9px;line-height:1.1}.route button canvas{height:23px}.route button[aria-current=step]{color:#ffe8bd}}
-#kernelView{max-width:100%;color:#f6fbff;background:#284058;border:1px solid #638098;padding:3px;font-size:13px}.operator small{display:block}
-@media(min-width:731px) and (max-height:900px){header{padding:12px 0}h1{margin:15px 0 5px;font-size:clamp(32px,3.5vw,48px)}.lead{margin-bottom:13px}.bench{padding:18px 22px}.scene{grid-template-columns:minmax(0,1fr) minmax(112px,.78fr) minmax(0,1fr);padding:4px 0}.scene figure{width:min(100%,clamp(152px,23vh,208px));justify-self:center}.sceneNote{min-height:0;margin:8px 0 12px}.route{margin:12px 0 8px}}
-@media(prefers-reduced-motion:reduce){.meter i{transition:none}}
-.headline{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-#present{min-height:40px;background:var(--white);font-weight:650;border-color:var(--green)}
-#present[aria-pressed=true]{background:var(--ink);color:white}.headline h1{margin-bottom:4px}
-.scene figcaption{display:flex;align-items:center;gap:7px}
-.scene figure:first-child figcaption::before,.scene figure:last-child figcaption::before{content:"";width:10px;height:10px;border:2px solid var(--cyan);flex-shrink:0}
-.scene figure:last-child figcaption::before{border-color:var(--gold)}
-.changeChart{margin-top:12px;padding:10px 0 0;border-top:1px solid #acbfc5}
-.changeChart p{font-weight:650;margin:0 0 8px}.changeRow{display:grid;align-items:center;grid-template-columns:55px 1fr 61px;gap:6px;margin-block:5px;font-size:13px}
-.changeRow output{text-align:right;font-variant-numeric:tabular-nums}.changeRail{height:8px;background:#c8d8da;border-radius:4px;overflow:hidden}
-.changeRail i{display:block;height:100%;background:#476377}.changeRow:last-child i{background:#117169}
-.presenting .detail,.presenting .credits,.presenting header,.presenting .lead{display:none}
-.presenting .wrap{max-width:1580px;padding-inline:clamp(10px,2vw,30px)}
-.presenting .headline{margin:10px 0}.presenting .headline h1{font-size:clamp(22px,2.4vw,34px);margin:0}
-.presenting .route button{font-size:14px}.presenting .scene figcaption,.presenting .sourceHead h2{font-size:clamp(16px,1.4vw,22px)}
-.presenting .sceneNote{font-size:clamp(16px,1.35vw,21px)}.presenting #liveGuess{font-size:clamp(17px,1.45vw,22px)}
-.presenting #opValues span{font-size:clamp(12px,1.15vw,19px)}.presenting .scene small{font-size:clamp(11px,1vw,16px)}
-@media(min-width:940px){.presenting .scene figure{width:min(100%,32vh,355px)}.presenting .source{padding:18px}.presenting .scene{grid-template-columns:minmax(0,1fr) minmax(105px,.7fr) minmax(0,1fr)}}
-@media(max-width:590px){
-  .headline h1{font-size:clamp(25px,6.7vw,36px);margin-top:12px}.headline{gap:5px}.headline #present{font-size:13px;min-height:35px}
-  .route{display:flex;overflow-x:auto;gap:4px;scrollbar-width:thin;scrollbar-color:#72899c var(--screen);padding-bottom:5px}
-  .route button,.presenting .route button{flex:0 0 59px;font-size:12px;min-height:45px}
-  .presenting .scene figcaption{font-size:13px}.scene figcaption{gap:4px}.scene figure figcaption::before{width:7px;height:7px}
+:root{color-scheme:light;--paper:#faf9f5;--ink:#192c27;--muted:#475b53;--rule:#cbd5cb;--green:#165d47;--amber:#ffd470;--mono:Consolas,"Courier New",monospace;font:16px/1.42 "Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--paper)}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0}.sheet{max-width:1440px;margin:auto;padding:clamp(14px,3vw,44px)}
+header{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;border-bottom:1px solid var(--rule);padding-bottom:18px}
+h1,h2,h3,p,figure,ol{margin:0}h1{font-size:clamp(26px,3vw,43px);line-height:1.08;letter-spacing:-.045em}h2{font-size:clamp(20px,1.8vw,27px);line-height:1.2;letter-spacing:-.025em}h3{font-size:18px;line-height:1.2}
+.controls,.sample,.toggle{display:flex;align-items:center;gap:8px}.controls{flex-wrap:wrap;gap:12px 20px}.controls label,.controls button,.controls input{font:600 14px/1.2 "Segoe UI",sans-serif}
+.sample input{width:73px;border:1px solid #a6b5a9;border-radius:5px;background:white;color:var(--ink);padding:8px}.toggle{cursor:pointer}.toggle input{width:17px;height:17px;accent-color:var(--green)}
+button{cursor:pointer}.play{border:0;border-radius:6px;background:var(--green);color:white;min-width:114px;min-height:39px;padding:9px 13px}.play:hover{background:#0d4937}.play::before{content:"▶";display:inline-block;width:20px;font-size:12px}.play[aria-pressed=true]::before{content:"Ⅱ"}
+:focus-visible{outline:3px solid #aa5e1a;outline-offset:3px}.error{font-size:14px;color:#8d3123}
+.board{display:grid;grid-template-columns:minmax(0,3.15fr) minmax(210px,1fr);gap:clamp(20px,2.7vw,42px);margin-top:clamp(19px,2.7vw,35px);align-items:start}
+.flow{min-width:0}.intro{color:var(--muted);margin-top:6px;font-size:15px}.stages{padding:0;list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,2.2vw,34px);margin:21px 0}
+.stage{position:relative;min-width:0}.stage:not(:last-child)::after{content:"→";position:absolute;top:clamp(36px,5vw,78px);right:calc(clamp(14px,2.2vw,34px)*-.85);font-size:18px;color:#577569}
+.stageArt{position:relative;background:#101d1a;aspect-ratio:1;max-height:200px;border-radius:5px;overflow:hidden}
+.stageArt canvas{display:block;width:100%;height:100%;image-rendering:pixelated}.stageArt i{position:absolute;border:2px solid var(--amber);box-shadow:0 0 0 1px #101b17;pointer-events:none}
+.stage h3{margin:11px 0 3px}.shape{font:600 clamp(12px,1.05vw,15px)/1.4 var(--mono);color:var(--green)}.stage p{font-size:14px;line-height:1.4;margin-top:5px;color:var(--muted)}
+.example{border-block:1px solid var(--rule);padding:14px 0;display:flex;align-items:center;justify-content:space-between;gap:18px}.example p{margin-top:5px;font-size:14px;color:var(--muted);max-width:45ch}
+.calculation{display:flex;flex:none;gap:9px;align-items:center;font:600 16px/1.15 var(--mono);white-space:nowrap}.quartet{display:grid;grid-template-columns:repeat(2,max-content);gap:3px}.quartet span,.maximum{min-width:4.6ch;text-align:center;padding:6px;background:#e2e7df;border-radius:3px}.quartet .chosen{background:#ffe3a1}.maximum{font-size:20px;background:#d1e5d7;color:#134c34}
+.result{border-left:1px solid var(--rule);padding-left:clamp(15px,2.1vw,32px);min-width:0}
+.ranks{list-style:none;padding:0;margin:14px 0 12px}.rank{display:grid;grid-template-columns:1fr auto;align-items:baseline;position:relative;padding:4px 0 5px;gap:0 5px;font-size:14px;color:#3f534a;font-variant-numeric:tabular-nums}
+.rail{grid-column:1/-1;height:3px;background:#e0e7de;margin-top:3px}.rail b{height:100%;display:block;background:#80a28f}.rank:first-child{color:var(--green);font-weight:700;font-size:clamp(18px,1.65vw,24px);line-height:1.2;padding-top:0}.rank:first-child .rail{height:5px}.rank:first-child b{background:var(--green)}
+.truth{border-top:1px solid var(--rule);padding-top:8px;font-size:14px}.truth strong{font-weight:650}.verdict{display:block;color:var(--green)}.verdict.error{color:#8d3123}.impact{font-size:13px;color:var(--muted);margin-top:5px}
+footer{color:var(--muted);font-size:12px;margin-top:18px}a{color:var(--green)}
+@media(min-width:850px) and (max-height:720px){.sheet{padding-block:16px}.board{margin-top:18px}.stages{margin:13px 0}.rank{padding-block:2px}.stageArt{max-width:min(100%,23vh)}}
+@media(max-width:950px){.board{gap:18px;grid-template-columns:minmax(0,3fr) minmax(180px,1fr)}.stages{gap:13px}.stage:not(:last-child)::after{display:none}.stage p{font-size:13px}.example{gap:8px}.calculation{font-size:14px}}
+@media(max-width:760px){.board{grid-template-columns:1fr}.result{border:0;padding:0}.ranks{display:grid;grid-template-rows:repeat(5,auto);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);column-gap:18px}.rank:first-child{font-size:16px}.verdict{display:inline;margin-left:6px}}
+.mobileGuide{display:none}
+@media(max-width:540px){
+  .sheet{padding:13px}.board{margin-top:16px;gap:15px}header{padding-bottom:12px;gap:11px}
+  .controls{gap:8px 12px}.controls label,.controls button{font-size:13px}.play{min-width:90px;min-height:37px}.sample input{width:65px}
+  .stages{grid-template-columns:repeat(4,minmax(0,1fr));margin:13px 0 6px;gap:7px}.stageArt{max-width:none}
+  .stage h3{font-size:14px;margin-top:5px}.shape{font-size:11px}.stage p{display:none}.shape span{display:block;white-space:nowrap}.shape .sep{display:none}
+  .mobileGuide{display:block;color:var(--muted);font-size:13px;margin:6px 0 12px}
+  .intro,.example p{font-size:13px;margin-top:3px}.example{gap:8px;padding:10px 0}.example h3{font-size:16px}
+  .calculation{gap:4px;font-size:12px}.quartet span,.maximum{padding:4px;min-width:4.3ch}.maximum{font-size:15px}
+  .rank{padding:2px 0;font-size:13px}.ranks{margin:8px 0}.truth{padding-top:6px}footer{margin-top:12px}
 }
-/* Recorrido principal: una operación por escena. La lupa mantiene los controles de cálculo. */
-body.atlasOpen{background:#fbfbf8;color:#1e302d}
-.atlasOpen .wrap{max-width:1150px;padding-inline:clamp(16px,4vw,56px)}
-.topline{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 20px;padding:18px 0;border-bottom:1px solid #d8dfda}
-.topline h1,.presenting .topline h1{font:650 clamp(21px,2.5vw,32px)/1.1 var(--sans);letter-spacing:-.035em;margin:0}
-.toptools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.toptools button,.toptools summary,#extra summary,.plainAction{font-size:14px;color:#2d5147;font-weight:600}
-.toptools #present,.toptools #overviewBtn,.plainAction{border:0;background:transparent;padding:8px 2px}
-.toptools #present[aria-pressed=true]{color:#1a5946;text-decoration:underline;background:transparent}
-summary{cursor:pointer}.toptools summary:focus-visible,#extra summary:focus-visible,.detail>summary:focus-visible{outline:3px solid #b56626;outline-offset:4px}
-.atlasOpen .layout{display:block}.atlasOpen .bench,.atlasOpen .left,.atlasOpen .detail{display:none}
-body:not(.atlasOpen) .layout{margin-top:18px}body:not(.atlasOpen) #samplePicker{display:none}
-#samplePicker{position:relative}#samplePicker summary{padding:8px 2px}
-.pickerPanel{position:absolute;right:0;top:100%;width:min(300px,calc(100vw - 34px));padding:14px;background:white;border:1px solid #c8d5cd;border-radius:8px;box-shadow:0 8px 24px #283b3214;z-index:5}
-.sampleShelf{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
-.sampleShelf button{display:flex;align-items:center;gap:4px;background:#fff;font-size:12px;padding:3px}
-.sampleShelf canvas{width:32px;height:32px}.sampleShelf button[aria-pressed=true]{outline:2px solid #27735d;outline-offset:-2px}
-#atlasSampleForm{margin-top:12px;font-size:13px}#atlasId{width:6em}
-.screening{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:clamp(20px,4vw,56px);padding:clamp(25px,6vh,68px) 0}
-.screenArt{margin:0;display:grid;place-items:center;background:#eaf0eb;min-width:0;aspect-ratio:1.45;border-radius:9px;overflow:hidden}
-#filmCanvas{width:100%;height:auto;image-rendering:auto}.screenCopy{min-width:0}
-#sceneCount{font:500 13px/1.5 var(--mono);color:#4a665d;font-variant-numeric:tabular-nums}
-#stopTitle{font:630 clamp(30px,3.8vw,51px)/1.04 var(--sans);letter-spacing:-.035em;margin:8px 0 12px;text-wrap:balance}
-#stopNote{font-size:clamp(15px,1.35vw,19px);line-height:1.5;color:#435952;max-width:43ch}
-#tour{display:inline-flex;align-items:center;gap:10px;margin-top:20px;padding:10px 19px;border:0;border-radius:24px;background:#145844;color:white;font-weight:650;min-height:43px}
-#tour:hover{background:#0e4736}#tour::before{content:"";width:11px;height:13px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
-#tour[aria-pressed=true]::before{clip-path:polygon(0 0,35% 0,35% 100%,0 100%,0 0,65% 0,100% 0,100% 100%,65% 100%,65% 0)}
-.stations{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.station{position:relative;min-width:0;padding:10px 2px;border:0;border-top:3px solid #cfdad3;border-radius:0;background:transparent;text-align:left;color:#4b6056;font-size:14px}
-.station[aria-pressed=true]{color:#124c39;border-color:#186149;font-weight:700}
-.station:hover:not(:disabled){background:#edf2ed;border-color:#5b8876}
-.reading{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:15px 0 12px;color:#506159}
-.reading strong{font-size:19px;color:#183f32}.reading small{font-size:15px;font-variant-numeric:tabular-nums}
-#extra{border-top:1px solid #d6ded7;padding-top:6px}#extra>summary{padding:9px 0;width:fit-content}
-.extrasBody{padding:10px 0 15px;display:grid;grid-template-columns:1fr 1fr;gap:14px 32px;align-items:start;font-size:14px}
-.extraRow{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}.extraRow p{width:100%;color:#435952;margin:0}
-.extraRow button,#openStop{font-size:14px}.mapFilter{margin-top:10px;display:flex;gap:7px;align-items:center;flex-wrap:wrap;font-size:14px}.mapFilter input{width:120px;accent-color:#186149}
-#rankings{width:77%;color:#1d3c30}.rankLine{margin:12px 0;display:grid;grid-template-columns:1fr auto;gap:3px 8px;font-size:clamp(14px,1.5vw,19px);font-variant-numeric:tabular-nums}
-.rankLine i{grid-column:1/-1;height:7px;background:#cbd8d0}.rankLine b{display:block;height:100%;background:#739785;transform-origin:left}.rankLine:first-child b{background:#155741}
-.detail>summary{font-size:18px;font-weight:650;cursor:pointer}.detail[open]>summary{margin-bottom:14px}
-.atlasOpen .credits{font-size:12px;color:#58675e;background:transparent}.presenting.atlasOpen .wrap{max-width:1360px}
-.presenting.atlasOpen .screening{min-height:48vh}.presenting.atlasOpen #stopNote{font-size:clamp(16px,1.6vw,22px)}
-@media(max-width:720px){.topline{padding:12px 0}.toptools{gap:8px}.screening{gap:15px;padding:23px 0 14px;grid-template-columns:1fr}.screenArt{width:100%;max-height:29vh;aspect-ratio:auto}.screenArt canvas{width:min(100%,44vh)}.screenArt #rankings{height:clamp(150px,22vh,230px);display:grid;align-content:center}.rankLine{margin:4px 0}
-#stopTitle{font-size:clamp(25px,5.8vw,34px);margin:3px 0 6px}#tour{margin-top:12px}.station{font-size:12px}.extrasBody{grid-template-columns:1fr}.reading{margin:10px 0}.pickerPanel{right:auto;left:0}}
-@media(max-width:390px){.toptools{width:100%;justify-content:space-between}.station{font-size:11px}}
-@media(max-width:720px){
-  .topline{position:relative}.toptools #samplePicker{position:static}.topline .pickerPanel{left:0;right:auto}
-  .screenArt{height:min(62vw,30vh);max-height:none}.screenArt #filmCanvas{height:100%;width:100%;min-height:0;object-fit:contain}
-  .station{min-height:44px}
-}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}}
 </style>
-</head><body class="atlasOpen"><main class="wrap">
-<div class="topline"><h1 id="pageTitle">De píxeles a prendas</h1><div class="toptools">
-<button type="button" id="overviewBtn" hidden>Volver al recorrido</button>
-<details id="samplePicker" hidden><summary id="sampleHeading">Cambiar prenda</summary><div class="pickerPanel"><div class="sampleShelf" id="sampleShelf" role="group" aria-label="Prendas de ejemplo"></div>
-<form id="atlasSampleForm"><label for="atlasId">Índice de prueba (0–9999)</label><div><input id="atlasId" type="number" required min="0" max="9999" step="1" value="4"> <button type="submit">Mostrar</button></div></form></div></details>
-<button type="button" id="present" aria-pressed="false" hidden>Modo exposición</button></div></div>
-<p id="loading" role="status">Cargando las imágenes y los pesos del modelo…</p>
-<p id="recovery" hidden><a href="./Explorador_CNN.html">Abrir la demo con los datos incluidos</a>. Si el archivo está incompleto, vuelve a extraer la carpeta <code>demo</code> del ZIP.</p>
-<noscript>La interacción necesita JavaScript. Abre el archivo <code>demo/Explorador_CNN.html</code> en tu navegador.</noscript>
-<div id="app" class="layout" hidden>
-<section class="atlas" id="atlas" aria-label="Recorrido de una prenda por la CNN">
-<div class="screening"><figure class="screenArt" id="screenArt">
-<canvas id="filmCanvas" width="640" height="416" role="img" aria-label="Imagen y transformación de la etapa"></canvas>
-<div id="rankings" aria-label="Las tres categorías más probables" hidden></div></figure>
-<div class="screenCopy"><span id="sceneCount" aria-live="polite" aria-atomic="true"></span><h2 id="stopTitle"></h2><p id="stopNote"></p>
-<button id="tour" type="button" aria-pressed="false">Ver recorrido</button></div></div>
-<div class="stations" id="stations" role="group" aria-label="Ir a una etapa"></div>
-<div class="reading"><span>Predicción</span><strong id="atlasGuess"></strong><small id="atlasPct"></small></div>
-<details id="extra"><summary>Explorar detalles</summary><div class="extrasBody"><div>
-<div class="extraRow"><button id="openStop">Ver el cálculo</button><button id="allScores">Ver las 10 clases</button></div>
-<div class="mapFilter" id="mapFilter" hidden><label for="frontFilter">Filtro</label><input id="frontFilter" type="range" min="1" max="16" value="1"><output id="frontValue" for="frontFilter"></output></div></div>
-<div class="extraRow"><button id="quickMask" aria-pressed="false">Tapar el centro</button><button id="atlasReveal" aria-expanded="false" aria-controls="atlasActual">Revelar etiqueta real</button>
-<span id="atlasActual" hidden></span><p id="impact"></p></div></div></details></section>
-<section class="bench" aria-label="Animación de la red entrenada">
-<div class="benchTop"><div><p class="instrument" id="operationCount"></p><h2 id="sceneTitle">Convolución 1</h2></div>
-<button id="play" type="button" aria-pressed="false">▶ Animar la red</button></div>
-<div id="route" class="route" aria-label="Saltar a una operación"></div>
-<div class="scene"><figure><figcaption id="inputTitle"></figcaption><canvas id="scanInput" width="224" height="224" aria-label="Entrada de la operación y región seleccionada"></canvas><small id="inputSize"></small></figure>
-<div class="operator"><span id="opName"></span><select id="kernelView" aria-label="Qué mostrar en la ventana de convolución"><option value="weights">Pesos</option><option value="patch">Entrada</option><option value="products">Productos</option></select><div id="opValues"></div><small id="opFoot"></small></div>
-<figure><figcaption id="resultTitle"></figcaption><canvas id="scanOutput" width="224" height="224" aria-label="Salida y avance del cálculo"></canvas><small id="resultSize"></small></figure></div>
-<p id="sceneNote" class="sceneNote"></p>
-<div class="transport"><label for="position" id="positionLabel">Posición del filtro</label><output id="positionText" for="position"></output>
-<input id="position" type="range" min="0" step="1" value="0">
-<div class="playOptions"><label id="filterLabel" for="sceneFilter">Filtro <select id="sceneFilter"></select></label>
-<label for="speed">Velocidad <select id="speed"><option value=".5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
-<button id="resetFilm" type="button">↺ Al inicio</button></div></div>
+</head><body><main class="sheet">
+<header><h1>De píxeles a prendas</h1>
+<form id="controls" class="controls" aria-label="Controles de la demo" hidden>
+<label class="sample" for="sampleId">Prenda n.º <input id="sampleId" type="number" min="0" max="9999" step="1" required value="4" list="examples" aria-describedby="sampleError" title="Índice de prueba de 0 a 9999"></label>
+<datalist id="examples"><option value="4"></option><option value="40"></option><option value="0"></option><option value="861"></option><option value="8"></option><option value="1"></option></datalist>
+<label class="toggle"><input id="mask" type="checkbox">Tapar centro</label>
+<button class="play" id="play" type="button" aria-pressed="false">Animar</button></form></header>
+<p id="sampleError" class="error" role="status" hidden>Escribe un número entero del 0 al 9999.</p>
+<p id="loading" role="status">Cargando el modelo y las prendas…</p>
+<p id="recovery" hidden><a href="./Explorador_CNN.html">Abrir la demo con sus datos</a></p>
+<noscript>Activa JavaScript para calcular la predicción.</noscript>
+<div class="board" id="app" hidden>
+<section class="flow" aria-labelledby="flowTitle"><h2 id="flowTitle">Cómo lee la imagen la red</h2>
+<p class="intro">En cada bloque se ve un mapa. Los tonos claros indican mayor activación y el marco amarillo conecta la misma zona.</p>
+<ol class="stages">
+<li class="stage"><div class="stageArt"><canvas id="inputMap" role="img" aria-label="Imagen de entrada en escala de grises"></canvas><i aria-hidden="true"></i></div>
+<h3>Entrada</h3><div class="shape">28 × 28 píxeles</div><p>La red divide cada intensidad por 255 para trabajar con valores de 0 a 1.</p></li>
+<li class="stage"><div class="stageArt"><canvas id="firstMap" role="img" aria-label="Un mapa del primer bloque después de MaxPool"></canvas><i aria-hidden="true"></i></div>
+<h3>Bloque 1</h3><div class="shape" id="firstShape"></div><p>Los filtros buscan patrones locales. ReLU conserva las respuestas positivas y MaxPool reduce el tamaño.</p></li>
+<li class="stage"><div class="stageArt"><canvas id="secondMap" role="img" aria-label="Un mapa del segundo bloque después de MaxPool"></canvas><i aria-hidden="true"></i></div>
+<h3>Bloque 2</h3><div class="shape" id="secondShape"></div><p>Combina los patrones anteriores. Cada casilla resume una región más amplia de la prenda.</p></li>
+<li class="stage"><div class="stageArt"><canvas id="vectorMap" role="img" aria-label="Vector de características. Cada fila representa un mapa del segundo bloque."></canvas><i aria-hidden="true"></i></div>
+<h3>Vector</h3><div class="shape" id="flatShape"></div><p>Flatten pone los mapas en una lista. Cada fila del dibujo reúne los 49 valores de un mapa.</p></li>
+</ol>
+<p class="mobileGuide">La red normaliza los píxeles. Los filtros combinan patrones, ReLU conserva las respuestas positivas y MaxPool reduce los mapas. Flatten ordena sus valores en una lista.</p>
+<div class="example"><div><h3>Un cálculo de MaxPool</h3><p>En el bloque 2, el mayor de estos cuatro valores pasa a la casilla marcada y conserva su valor en el vector.</p></div>
+<div class="calculation" aria-label="Cuatro valores de entrada y su máximo"><div id="quartet" class="quartet"><span></span><span></span><span></span><span></span></div><span aria-hidden="true">→</span><output class="maximum" id="maximum" aria-label="Máximo" aria-live="off"></output></div></div>
 </section>
-<aside class="left"><div class="source"><div class="sourceHead"><h2>Imagen de entrada</h2><span id="sampleNum"></span></div>
-<div class="experiment"><div class="black"><div class="cloth"><canvas id="original" width="28" height="28" tabindex="0" aria-label="Imagen de la prenda. Al activar la zona tapada, usa las flechas para moverla."></canvas><i id="maskBox" hidden></i></div></div>
-<div><button id="maskToggle" aria-pressed="false">Tapar una zona</button><p id="maskHelp">Oculta una parte de la prenda para probar si cambia la predicción.</p></div></div>
-<div class="compare"><div id="liveGuess"></div><div class="meter" aria-hidden="true"><i id="liveFill"></i></div><div id="reference"></div>
-<div id="changeChart" class="changeChart" hidden><p id="changeTitle"></p>
-<div class="changeRow"><span>Original</span><span class="changeRail" aria-hidden="true"><i id="baseBar"></i></span><output id="basePct" aria-label="Probabilidad original"></output></div>
-<div class="changeRow"><span>Tapada</span><span class="changeRail" aria-hidden="true"><i id="maskBar"></i></span><output id="maskPct" aria-label="Probabilidad con zona tapada"></output></div></div></div></div>
-<div class="controls"><form id="sampleForm"><label for="sampleId">Índice de prueba (0–9999)</label>
-<div class="formrow"><input id="sampleId" type="number" required min="0" max="9999" step="1" value="4"><button type="submit">Ver</button></div></form>
-<div class="preset"><button type="button" data-sample="4">Caso 4</button><button type="button" data-sample="40">Caso 40</button><button id="random">Al azar</button></div>
-<div class="labelResult"><button id="reveal" aria-expanded="false" aria-controls="actual">Revelar etiqueta real</button><output id="actual" hidden></output></div>
-</div></aside>
-<details class="detail" id="lensDetails"><summary>Inspeccionar una capa</summary><nav aria-label="Etapas de la red" id="stages">
-<button data-stage="0">Conv. 1</button><button data-stage="1">Conv. 2</button><button data-stage="2">Flatten</button><button data-stage="3">Predicción</button></nav>
-<article class="panel"><div class="between"><h2 id="title"></h2><span id="stageNum" class="steptext"></span></div><p class="expl" id="intro"></p>
-<div id="conv"><div class="modes" aria-label="Operación">
-<button data-mode="0">Convolución</button><button data-mode="1">ReLU</button><button data-mode="2">MaxPool 2 × 2</button></div>
-<p id="modeText"></p>
-<div class="diagram"><div><div class="visualTitle" id="mapTitle"></div><div class="mapimage"><canvas id="large" tabindex="0" aria-label="Mapa de activación. Selecciona una celda con el puntero o con las flechas del teclado."></canvas></div>
-<div id="ramp" class="ramp"></div><div id="scale" class="scale"></div></div>
-<div><div class="visualTitle" id="galleryTitle"></div><div class="gallery" id="gallery" aria-label="Elegir filtro"></div></div></div>
-<div class="readout"><strong id="pixelTitle"></strong><p id="math"></p><div class="legend">Selecciona un punto del mapa para inspeccionarlo. Las posiciones empiezan en cero.</div>
-<details class="kernel" id="kernelDetail"><summary>Ver el cálculo con el filtro de 3 × 3</summary>
-<label id="channelPicker" for="inChannel">Canal de entrada<select id="inChannel"></select></label>
-<div class="matrices"><div>Valores de entrada<div class="matrix" id="patch"></div></div><div>Pesos del filtro<div class="matrix" id="kernelWeights"></div></div></div>
-<p id="contrib"></p></details></div></div>
-<div id="flatten" hidden><canvas id="flatCanvas" width="49" height="32" class="flatCanvas" role="img" aria-label="Activaciones ordenadas por canal, una fila por mapa de 7 por 7"></canvas><div class="ramp pos"></div><div class="scale" id="flatScale"></div><div class="readout"><label for="flatIndex"><strong>Explorar un valor del vector</strong></label><div class="formrow"><input type="range" id="flatIndex" min="0" max="1567" value="0"></div><output id="flatInfo" class="raw"></output></div></div>
-<div id="output" hidden><h3 id="guess"></h3><div id="bars"></div><div class="readout"><strong>De puntuaciones a probabilidades</strong><p id="logitInfo"></p></div></div></article>
-<div class="bottom"><button id="prev">← Anterior</button><button id="next" class="primary">Siguiente capa →</button></div></details>
-</div>
-<footer class="credits">Imágenes de prueba de <a href="https://github.com/zalandoresearch/fashion-mnist">Fashion-MNIST</a> · Pesos del modelo entrenado en el notebook del proyecto.</footer>
-</main>
+<section class="result" aria-labelledby="resultTitle"><h2 id="resultTitle">Predicción</h2><p class="intro">Linear puntúa las diez clases. Softmax las convierte en probabilidades.</p>
+<ol class="ranks" id="ranks" aria-label="Clases de mayor a menor probabilidad"></ol>
+<p class="truth">Etiqueta real · <strong id="truth"></strong> <span id="verdict" class="verdict"></span></p><p id="impact" class="impact" hidden></p></section></div>
+<footer>Imágenes de prueba de <a href="https://github.com/zalandoresearch/fashion-mnist">Fashion-MNIST</a> · Red entrenada en el notebook del proyecto.</footer></main>
 <script type="application/json" id="model-data">__DATOS_CNN__</script>
 <script>
 /* pako 1.0.11 (inflate), https://github.com/nodeca/pako
@@ -290,668 +191,125 @@ function color(v,extent) {
   if(v>=0) {lo=a<.5?dark:middle;hi=a<.5?middle:end;a=a<.5?2*a:2*a-1;}
   return lo.map((s,i)=>Math.round(s+(hi[i]-s)*a));
 }
-function paint(canvas,values,width,height,extent,gray=false,focus=null){
-  const ctx=canvas.getContext("2d");
-  const im=ctx.createImageData(width,height);
-  for(let i=0;i<width*height;i++){
-    const rgb=gray?[values[i],values[i],values[i]]:color(values[i],extent);
-    const p=i*4; im.data[p]=rgb[0];im.data[p+1]=rgb[1];im.data[p+2]=rgb[2];im.data[p+3]=255;
+let data,images,labels,weights,state,baseline,sampleIndex=4,cellIndex=0,secondChannel=0;
+let timer=null, walked=0, inputTimer=null;
+const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)");
+const winner=prediction=>prediction.probs.indexOf(Math.max(...prediction.probs));
+
+function strongestMap(values,side){
+  const area=side*side;
+  let selected=0,largest=-1;
+  for(let offset=0;offset<values.length;offset+=area){
+    let sum=0;
+    for(let j=offset;j<offset+area;j++)sum+=values[j];
+    if(sum>largest){largest=sum;selected=offset/area;}
   }
-  if(focus){
-    const off=document.createElement("canvas");off.width=width;off.height=height;off.getContext("2d").putImageData(im,0,0);
-    const z=8;canvas.width=width*z;canvas.height=height*z;ctx.imageSmoothingEnabled=false;
-    ctx.drawImage(off,0,0,canvas.width,canvas.height);
-    const [r,c]=focus;
-    ctx.strokeStyle="#fff";ctx.lineWidth=1;ctx.strokeRect(c*z+.5,r*z+.5,z-1,z-1);
-  }else{canvas.width=width;canvas.height=height;ctx.putImageData(im,0,0);}
+  return selected;
 }
-let data, images, labels, weights, state, index=4, stage=0, mode=0, channel=0, row=13, column=13;
-const names=["Primera convolución","Segunda convolución","De mapas a vector","Predicción de la CNN"];
-const desc=[
-  "Cada filtro aprendido combina nueve intensidades vecinas. Un mismo filtro recorre toda la prenda con los mismos pesos.",
-  "Cada filtro combina los mapas de la primera capa. Recibe varias señales locales de la prenda en cada posición.",
-  "Cada fila del gráfico reúne los 49 valores de un mapa de 7 × 7. Flatten concatena las filas en el mismo orden y conserva cada valor.",
-  "La capa Linear combina todas las características para asignar un logit a cada clase. Softmax los convierte en probabilidades que suman 100 % antes del redondeo."
-];
-let originalState, editedImage=null, mask=null;
-const storedImage=()=>images.subarray(index*784,(index+1)*784);
-const source=()=>editedImage || storedImage();
-function loadSample(i){
-  if(!Number.isInteger(i) || i<0 || i>=labels.length) return;
-  stopTour();atlasStep=0;tourFraction=0;frontFilters.fill(0);
-  pauseFilm();mask=null;editedImage=null;fresh=opIndex()===0;finishedFilm=false;
-  index=i;$("sampleId").value=i;$("sampleNum").textContent="#"+i;
-  $("actual").hidden=true;$("reveal").textContent="Revelar etiqueta real";$("reveal").setAttribute("aria-expanded","false");
-  originalState=infer(source(),weights,data.filtros);state=originalState;
-  paintExperiment();
-  render();
-}
-function showScale(container,extent,signed){
-  container.replaceChildren();
-  for(const value of signed?[-extent,0,extent]:[0,extent]){
-    const label=document.createElement("span");label.textContent=fmt(value,2);container.append(label);
-  }
-}
-function valuesAt(){
-  const b=state.blocks[stage];
-  const side=mode===2?b.size/2:b.size;
-  const values=[b.raw,b.relu,b.pooled][mode];
-  return {b,side,values};
-}
-function inspectKernel(){
-  if(mode!==0 || stage>1 || !$("kernelDetail").open) return;
-  const channels=stage===0?1:data.filtros;
-  const ch=stage===0?0:Number($("inChannel").value);
-  const {b,side}=valuesAt(), kernel=weights["conv"+(stage+1)+".weight"];
-  const input=stage===0?source():state.blocks[0].pooled;
-  const inputs=[], ws=[];
-  let subtotal=0;
-  for(let dy=0;dy<3;dy++) for(let dx=0;dx<3;dx++){
-    const r=row+dy-1,c=column+dx-1;
-    let value=(r<0 || r>=side || c<0 || c>=side)?0:input[(ch*side+r)*side+c];
-    if(stage===0)value/=255;
-    const w=kernel[(channel*channels+ch)*9+3*dy+dx];
-    inputs.push(value);ws.push(w);subtotal+=value*w;
-  }
-  for(const [id,arr] of [["patch",inputs],["kernelWeights",ws]]){
-    $(id).replaceChildren();
-    for(const x of arr){const span=document.createElement("span");span.textContent=fmt(x);$(id).append(span);}
-  }
-  $("contrib").textContent="Multiplica cada casilla de entrada por el peso que ocupa el mismo lugar. La suma de esos nueve productos es "+fmt(subtotal)+". "+(stage===0?"A esa suma se añade el sesgo del filtro.":"Este es el aporte del canal "+(ch+1)+". La convolución suma los aportes de los "+channels+" canales y añade el sesgo.");
-}
-function showPixel(){
-  const {b,side,values}=valuesAt(), start=channel*side*side;
-  const val=values[start+row*side+column];
-  paint($("large"),values.subarray(start,start+side*side),side,side,limit(values),false,[row,column]);
-  $("pixelTitle").textContent="Fila "+row+" · columna "+column+" · valor "+fmt(val);
-  if(mode===0){
-    inspectKernel();
-    const bias=b.b[channel], count=stage===0?9:9*data.filtros;
-    $("math").textContent="Suma de "+count+" productos en esta posición ("+fmt(val-bias)+") + sesgo ("+fmt(bias)+") ≈ "+fmt(val)+". Los bordes se completan con ceros.";
-  }else if(mode===1){
-    const before=b.raw[start+row*side+column];
-    $("math").textContent="ReLU toma el máximo entre 0 y "+fmt(before)+". Resultado: "+fmt(val)+".";
-  }else{
-    const four=poolBlock(b.relu,b.size,channel,row,column);
-    $("math").textContent="En el bloque de 2 × 2 entran "+four.map(v=>fmt(v)).join(" · ")+". Se conserva el mayor: "+fmt(val)+".";
-  }
-}
-function renderMaps(){
-  const {b,side,values}=valuesAt(), extent=limit(values);
-  $("kernelDetail").hidden=mode!==0;
-  $("channelPicker").hidden=stage===0;
-  row=Math.min(row,side-1);column=Math.min(column,side-1);channel=Math.min(channel,b.cout-1);
-  $("mapTitle").textContent="Filtro "+(channel+1)+" · "+side+" × "+side;
-  $("galleryTitle").textContent="Elige uno de los "+b.cout+" filtros";
-  $("modeText").textContent=["La respuesta puede ser negativa (coral) o positiva (verde a amarillo). Todos los filtros de esta vista usan la misma escala.",
-    "Las respuestas negativas pasan a cero, en oscuro. Las positivas conservan su valor.",
-    "Cada bloque de cuatro respuestas se resume con su máximo. El lado del mapa pasa de "+b.size+" a "+side+"."][mode];
-  for(const button of document.querySelectorAll("[data-mode]")) button.setAttribute("aria-pressed",Number(button.dataset.mode)===mode);
-  $("ramp").classList.toggle("pos",mode!==0);
-  showScale($("scale"),extent,mode===0);
-  const gallery=$("gallery");gallery.replaceChildren(); gallery.classList.toggle("many",b.cout>16);
-  for(let f=0;f<b.cout;f++){
-    const btn=document.createElement("button"),img=document.createElement("canvas"),number=document.createElement("b");
-    btn.type="button";btn.className="thumb";btn.setAttribute("aria-label","Ver filtro "+(f+1));btn.setAttribute("aria-pressed",channel===f);
-    number.textContent=f+1;btn.append(img,number);gallery.append(btn);
-    paint(img,values.subarray(f*side*side,(f+1)*side*side),side,side,extent);
-    btn.onclick=()=>{channel=f;
-      for(const [j,other] of [...gallery.children].entries())other.setAttribute("aria-pressed",j===f);
-      pauseFilm();fresh=false;$("mapTitle").textContent="Filtro "+(f+1)+" · "+side+" × "+side;showPixel();prepareScene();
-    };
-  }
-  showPixel();
-}
-function flatDetail(){
-  const i=Number($("flatIndex").value), f=Math.floor(i/49), pos=i%49;
-  $("flatInfo").textContent="Vector["+i+"] = "+fmt(state.flat[i])+" · filtro "+(f+1)+", fila "+Math.floor(pos/7)+", columna "+pos%7;
-}
-function prediction(){
-  const sorted=data.clases.map((_,i)=>i).sort((a,b)=>state.probs[b]-state.probs[a]);
-  const top=sorted[0];$("guess").textContent=data.clases[top]+" · "+percent(state.probs[top]);
-  $("logitInfo").textContent="Para «"+data.clases[top]+"», Linear produjo un logit de "+fmt(state.logits[top])+". Comparado con los otros nueve mediante softmax, obtiene "+percent(state.probs[top])+".";
-  $("bars").replaceChildren();
-  for(const i of sorted){
-    const div=document.createElement("div");div.className="prob"+(i===top?" best":"");
-    const label=document.createElement("span");label.textContent=data.clases[i];
-    const track=document.createElement("div");track.className="track";
-    const fill=document.createElement("div");fill.className="fill";fill.style.width=(100*state.probs[i])+"%";track.append(fill);
-    const value=document.createElement("span");value.className="num";value.textContent=percent(state.probs[i]);div.append(label,track,value);$("bars").append(div);
-  }
-}
-function render(){
-  $("stageNum").textContent=(stage+1)+" / 4";$("title").textContent=names[stage];$("intro").textContent=desc[stage];
-  for(const b of document.querySelectorAll("[data-stage]"))b.setAttribute("aria-pressed",Number(b.dataset.stage)===stage);
-  $("conv").hidden=stage>1;$("flatten").hidden=stage!==2;$("output").hidden=stage!==3;
-  $("prev").disabled=stage===0;$("next").disabled=stage===3;
-  if(stage<2) renderMaps();
-  if(stage===2){
-    const channels=state.blocks[1].cout, max=limit(state.flat);$("flatIndex").max=state.flat.length-1;
-    $("intro").textContent=desc[stage]+" Para esta red son "+channels+" × 49 = "+state.flat.length+" características.";
-    paint($("flatCanvas"),state.flat,49,channels,max);showScale($("flatScale"),max,false);flatDetail();
-  }
-  if(stage===3) prediction();
-  prepareScene();
-}
-function goStage(s){
-  pauseFilm();fresh=false;finishedFilm=false;stage=s;mode=0;channel=0;softmaxView=s===3;
-  if(s<2)row=column=Math.floor(state.blocks[s].size/2);
-  render();
-}
-function bind(){
-  $("sampleForm").onsubmit=e=>{e.preventDefault();loadSample($("sampleId").valueAsNumber);};
-  for(const b of document.querySelectorAll("[data-sample]"))b.onclick=()=>loadSample(Number(b.dataset.sample));
-  $("random").onclick=()=>loadSample((index+1+Math.floor(Math.random()*(labels.length-1)))%labels.length);
-  $("reveal").onclick=()=>{const el=$("actual");el.hidden=!el.hidden;el.textContent="Etiqueta real: "+data.clases[labels[index]];
-    $("reveal").textContent=el.hidden?"Revelar etiqueta real":"Ocultar etiqueta";$("reveal").setAttribute("aria-expanded",String(!el.hidden));syncAtlasLabel();};
-  for(const b of document.querySelectorAll("[data-stage]"))b.onclick=()=>goStage(Number(b.dataset.stage));
-  for(const b of document.querySelectorAll("[data-mode]"))b.onclick=()=>{
-    const nextMode=Number(b.dataset.mode);
-    if(nextMode===2 && mode!==2){row>>=1;column>>=1;}
-    else if(nextMode!==2 && mode===2){row*=2;column*=2;}
-    pauseFilm();fresh=false;mode=nextMode;renderMaps();prepareScene();
-  };
-  $("next").onclick=()=>goStage(Math.min(3,stage+1));$("prev").onclick=()=>goStage(Math.max(0,stage-1));
-  for(let i=0;i<data.filtros;i++)$("inChannel").add(new Option(String(i+1),String(i)));
-  $("inChannel").onchange=()=>{inspectKernel();if(stage===1 && mode===0)prepareScene();};$("kernelDetail").ontoggle=inspectKernel;
-  $("flatIndex").oninput=()=>{pauseFilm();flatDetail();if(stage===2)showFrame(Number($("flatIndex").value));};
-  $("large").onclick=e=>{const box=$("large").getBoundingClientRect(),{side}=valuesAt();
-    row=Math.min(side-1,Math.floor((e.clientY-box.top)*side/box.height));
-    column=Math.min(side-1,Math.floor((e.clientX-box.left)*side/box.width));pauseFilm();showPixel();showFrame(row*side+column);
-  };
-  $("large").onkeydown=e=>{
-    const v={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]}[e.key];
-    if(!v)return;e.preventDefault();const {side}=valuesAt();row=Math.max(0,Math.min(row+v[0],side-1));column=Math.max(0,Math.min(column+v[1],side-1));pauseFilm();showPixel();showFrame(row*side+column);
-  };
-}
-const operations=[
-  ["Conv. 1","Un filtro recorre la prenda"],["ReLU 1","Las respuestas negativas pasan a cero"],["Pool 1","Cuatro valores, un máximo"],
-  ["Conv. 2","Un filtro combina los mapas"],["ReLU 2","ReLU conserva la señal positiva"],["Pool 2","El mapa se reduce a 7 × 7"],
-  ["Flatten","Los mapas forman un vector"],["Linear","Cada valor aporta a la puntuación"],["Softmax","La red compara diez categorías"]
-];
-let softmaxView=false, scope, frame=0, playing=false, raf=0, lastDraw=0, origin=0, fresh=true, finishedFilm=false;
-const gold="#ffce76", cyan="#95e9e9";
-const opIndex=()=>stage<2?stage*3+mode:stage===2?6:softmaxView?8:7;
-const winner=s=>s.probs.indexOf(Math.max(...s.probs));
-function paintExperiment(){
-  if(document.body.classList.contains("atlasOpen"))paintAtlas();
-  paintRoute();
-  paint($("original"),source(),28,28,255,true);
-  const best=winner(state), base=winner(originalState);
-  $("liveGuess").textContent="Predicción · "+data.clases[best]+" · "+percent(state.probs[best]);
-  $("liveFill").style.width=state.probs[best]*100+"%";
-  $("reference").textContent=mask?"Predicción con la zona tapada":"Imagen original · 28 × 28 píxeles";
-  $("changeChart").hidden=!mask;
-  if(mask){
-    $("changeTitle").textContent="Probabilidad de «"+data.clases[base]+"»";
-    for(const [key,probability] of [["base",originalState.probs[base]],["mask",state.probs[base]]]){
-      $(key+"Bar").style.width=(100*probability)+"%";
-      $(key+"Pct").textContent=percent(probability);
-    }
-  }
-  $("maskBox").hidden=!mask;$("original").classList.toggle("edit",!!mask);
-  $("maskToggle").setAttribute("aria-pressed",String(!!mask));$("maskToggle").textContent=mask?"Quitar zona tapada":"Tapar una zona";
-  $("maskHelp").textContent=mask?"Mueve el cuadro sobre la imagen con el dedo, el ratón o las flechas.":"Oculta una parte de la prenda para probar si cambia la predicción.";
-  if(mask) Object.assign($("maskBox").style,{left:mask.x/28*100+"%",top:mask.y/28*100+"%",width:"25%",height:"25%"});
-}
-function setMask(x,y){
-  const left=Math.max(0,Math.min(21,x)), top=Math.max(0,Math.min(21,y));
-  if(mask && mask.x===left && mask.y===top)return;
-  pauseFilm();mask={x:left,y:top};editedImage=storedImage().slice();
-  for(let r=top;r<top+7;r++)editedImage.fill(0,r*28+left,r*28+left+7);
-  redrawExperiment(infer(editedImage,weights,data.filtros));
-}
-function redrawExperiment(nextState){
-  const position=frame;state=nextState;
-  paintExperiment();render();showFrame(position);
-}
-function raster(values,w,h,gray=false,extent=null){
-  const layer=document.createElement("canvas");
-  paint(layer,values,w,h,extent===null?limit(values):extent,gray);
-  return layer;
-}
-function mapSlice(values,side,ch){return values.subarray(ch*side*side,(ch+1)*side*side);}
-function paintRoute(){
-  const marks=$("route").querySelectorAll("canvas");
-  marks.forEach((cv,k)=>{
-    const ctx=cv.getContext("2d");ctx.clearRect(0,0,cv.width,cv.height);ctx.imageSmoothingEnabled=false;
-    if(k<6){
-      const b=state.blocks[Math.floor(k/3)],m=k%3,side=m===2?b.size/2:b.size;
-      const values=[b.raw,b.relu,b.pooled][m],extent=limit(values);
-      for(let i=2;i>=0;i--){
-        const x=8+5*i,y=5-2*i;ctx.fillStyle="#7a959f";ctx.fillRect(x-1,y-1,36,36);
-        ctx.drawImage(raster(mapSlice(values,side,i),side,side,false,extent),x,y,34,34);
-      }
-    }else if(k===6){
-      ctx.drawImage(raster(state.flat,49,state.blocks[1].cout),4,5,49,30);
-    }else{
-      const soft=k===8,values=soft?state.probs:state.logits,extent=limit(values)||1;
-      for(let i=0;i<values.length;i++){
-        const val=values[i]/extent, x=3+i*5, base=soft?34:19;
-        ctx.fillStyle=i===winner(state)?gold:cyan;ctx.fillRect(x,base,3,-val*(soft?29:14));
-      }
-    }
+function drawMap(id,values,w,h,extent,gray=false){
+  const canvas=$(id);canvas.width=w;canvas.height=h;
+  const ctx=canvas.getContext("2d"), pixels=ctx.createImageData(w,h);
+  values.forEach((v,i)=>{
+    const rgb=gray?[v,v,v]:color(v,extent);
+    pixels.data.set([...rgb,255],4*i);
   });
+  ctx.putImageData(pixels,0,0);
 }
-function setupScope(){
-  const k=opIndex(), n=state.flat.length, depth=state.blocks[1].cout;
-  if(stage<2){
-    const {b,side,values}=valuesAt(), cin=stage===0?1:data.filtros;
-    const chIn=stage===1 && mode===0?Number($("inChannel").value):0;
-    let inputs;
-    if(mode===0) inputs=stage===0?source():mapSlice(state.blocks[0].pooled,b.size,chIn);
-    else inputs=mapSlice(mode===1?b.raw:b.relu,b.size,channel);
-    const outputs=mapSlice(values,side,channel);
-    return {k,b,cin,chIn,side,inputs,outputs,count:side*side,
-      a:raster(inputs,b.size,b.size,stage===0 && mode===0),
-      z:raster(outputs,side,side,false,limit(values))};
-  }
-  if(k===6)return {k,count:n,side:7,depth,flatMaps:[],extent:limit(state.flat),z:raster(state.flat,49,depth)};
-  if(k===7){
-    const scores=Float64Array.from(weights["fc.bias"]), prefix=new Float64Array(n*scores.length);
-    let scale=0;
-    for(let j=0;j<n;j++) for(let cls=0;cls<scores.length;cls++){
-      scores[cls]+=state.flat[j]*weights["fc.weight"][cls*n+j];
-      prefix[j*scores.length+cls]=scores[cls];scale=Math.max(scale,Math.abs(scores[cls]));
-    }
-    return {k,count:n,depth,a:raster(state.flat,49,depth),prefix,scale,top:winner(state)};
-  }
-  return {k,count:data.clases.length,scale:limit(state.logits),top:winner(state)};
+function mark(id,w,h,x0,y0,x1,y1){
+  const box=$(id).nextElementSibling.style;
+  const left=Math.max(0,x0), top=Math.max(0,y0);
+  box.left=100*left/w+"%";box.top=100*top/h+"%";
+  box.width=100*(Math.min(w,x1)-left)/w+"%";box.height=100*(Math.min(h,y1)-top)/h+"%";
 }
-function prepareScene(){
-  scope=setupScope();const k=scope.k, b=stage<2?scope.b:null;
-  const opts=$("sceneFilter");$("filterLabel").hidden=!b;
-  if(b && opts.length!==b.cout){
-    opts.replaceChildren();for(let f=0;f<b.cout;f++)opts.add(new Option(String(f+1),String(f)));
-  }
-  if(b)opts.value=channel;
-  $("sceneTitle").textContent=operations[k][1];
-  $("operationCount").textContent="Operación "+(k+1)+" de "+operations.length+" · "+operations[k][0];
-  for(const [i,btn] of [...$("route").children].entries()){
-    if(i===k)btn.setAttribute("aria-current","step");else btn.removeAttribute("aria-current");
-  }
-  const route=$("route"), active=route.children[k];
-  if(route.scrollWidth>route.clientWidth){
-    const distance=active.getBoundingClientRect().left-route.getBoundingClientRect().left;
-    if(distance<0 || distance+active.offsetWidth>route.clientWidth)route.scrollLeft+=distance-(route.clientWidth-active.offsetWidth)/2;
-  }
-  const firstFilter=stage===0?"Píxeles de la prenda":"Mapa de entrada "+(scope.chIn+1);
-  const convNote=stage===0?"El cuadro celeste recorre la prenda. El filtro multiplica los nueve píxeles por sus pesos y suma el sesgo. Cada posición produce una casilla del mapa.":"El filtro combina los "+data.filtros+" mapas anteriores. A la izquierda ves un canal. La casilla de salida reúne los productos de todos los canales y el sesgo.";
-  const texts=stage<2?[
-    [firstFilter,"Pesos del filtro","Respuesta del filtro",convNote,"Posición del filtro"],
-    ["Antes de ReLU","ReLU","Después de ReLU","Compara la misma casilla a ambos lados. ReLU convierte cada respuesta negativa en cero y conserva las positivas.","Posición en el mapa"],
-    ["Mapa tras ReLU","Ventana 2 × 2","Mapa reducido","El cuadro celeste encierra cuatro valores. El máximo aparece en amarillo y ocupa una sola casilla de salida.","Bloque observado"]
-  ][mode]:[
-    ["Mapa de 7 × 7","Mismo valor","Vector completo","Cada mapa aporta 49 valores. Sigue la casilla marcada hasta su índice en el vector. En el dibujo del vector, cada fila corresponde a un filtro.","Índice del vector"],
-    ["Vector de entrada","Aporte a una clase","Puntuaciones","Linear comienza con un sesgo por clase. A medida que recorre el vector, multiplica cada valor por su peso y acumula los aportes en las diez barras.","Características acumuladas"],
-    ["Puntuaciones","Softmax","Probabilidades","Softmax compara las diez puntuaciones a la vez. Recorre las clases para leer sus porcentajes. La barra más larga indica la predicción.","Clase observada"]
-  ][k-6];
-  for(const [i,id] of ["inputTitle","opName","resultTitle","sceneNote","positionLabel"].entries())$(id).textContent=texts[i];
-  $("kernelView").hidden=stage>=2 || mode!==0;$("opName").hidden=!$("kernelView").hidden;
-  $("position").max=scope.count-1;
-  let start=stage<2?row*scope.side+column:k===6?Number($("flatIndex").value):k===8?scope.top:scope.count-1;
-  showFrame(start);
-}
-function field(id,layer,box,accent,until=null){
-  const cv=$(id), ctx=cv.getContext("2d"), w=cv.width,h=cv.height;
-  ctx.imageSmoothingEnabled=false;ctx.drawImage(layer,0,0,w,h);
-  const dx=w/layer.width,dy=h/layer.height;
-  if(until!==null){
-    const y=Math.floor(until/layer.width),x=until%layer.width;
-    ctx.fillStyle="rgba(9,19,33,.70)";
-    ctx.fillRect((x+1)*dx,y*dy,w,dy);ctx.fillRect(0,(y+1)*dy,w,h);
-  }
-  if(box){
-    const [x,y,bw,bh]=box;
-    ctx.fillStyle=accent+"33";ctx.fillRect(x*dx,y*dy,bw*dx,bh*dy);
-    ctx.strokeStyle=accent;ctx.lineWidth=2;ctx.strokeRect(x*dx+1,y*dy+1,bw*dx-2,bh*dy-2);
-  }
-}
-function scoreChart(id,values,range,signed,selected){
-  const cv=$(id), ctx=cv.getContext("2d"), w=cv.width,h=cv.height;
-  ctx.fillStyle="#101d2a";ctx.fillRect(0,0,w,h);
-  const left=86, right=w-10, base=signed?(left+right)/2:left;
-  ctx.fillStyle="#73879c";ctx.fillRect(base,4,1,h-8);
-  const pitch=(h-12)/values.length,span=right-base;
-  ctx.font="13px Segoe UI, sans-serif";ctx.textBaseline="middle";
-  for(let i=0;i<values.length;i++){
-    const y=6+i*pitch,chosen=i===selected;
-    ctx.fillStyle=chosen?gold:"#d0dce5";ctx.fillText(data.clases[i],4,y+pitch/2,left-8);
-    const len=span*values[i]/(range||1);
-    ctx.fillStyle=chosen?gold:values[i]<0?"#ed9f91":cyan;
-    ctx.fillRect(base,y+4,len,pitch-8);
-  }
-}
-function cells(items,cols,highlight=-1,weightsView=false){
-  const grid=$("opValues");
-  if(grid.children.length!==items.length){
-    grid.replaceChildren(...items.map(()=>document.createElement("span")));
-  }
-  grid.style.gridTemplateColumns="repeat("+cols+",1fr)";
-  items.forEach((item,i)=>{
-    const el=grid.children[i];el.textContent=typeof item==="number"?fmt(item,2):item;
-    el.className=i===highlight?"winner":weightsView?(item<0?"weightNeg":"weightPos"):items.length===1?"single":"";
+function showCell(pos){
+  cellIndex=pos;
+  const r=Math.floor(pos/7), c=pos%7, block=state.blocks[1];
+  // Conv3 con padding 1 y Pool2 en cada bloque: una casilla final abarca hasta 10 × 10 píxeles.
+  mark("inputMap",28,28,4*c-3,4*r-3,4*c+7,4*r+7);
+  mark("firstMap",14,14,2*c-1,2*r-1,2*c+3,2*r+3);
+  mark("secondMap",7,7,c,r,c+1,r+1);
+  mark("vectorMap",49,block.cout,pos,secondChannel,pos+1,secondChannel+1);
+  const four=poolBlock(block.relu,14,secondChannel,r,c), max=block.pooled[secondChannel*49+pos];
+  let decimals=2;
+  while(decimals<7 && four.some(v=>v<max && v.toFixed(decimals)===max.toFixed(decimals)))decimals++;
+  four.forEach((value,i)=>{
+    const span=$("quartet").children[i];span.textContent=fmt(value,decimals);span.classList.toggle("chosen",value===max);
   });
+  $("maximum").textContent=fmt(max,decimals);
 }
-function showFrame(pos){
-  const s=scope;frame=Math.max(0,Math.min(s.count-1,pos));$("position").value=frame;
-  let left,right,foot,where;
-  if(stage<2){
-    row=Math.floor(frame/s.side);column=frame%s.side;
-    const box=mode===0?[column-1,row-1,3,3]:mode===1?[column,row,1,1]:[2*column,2*row,2,2];
-    field("scanInput",s.a,box,cyan);field("scanOutput",s.z,[column,row,1,1],gold,frame);
-    left=s.b.size+" × "+s.b.size+(stage===0 && mode===0?" · gris":" · 1 mapa");right=s.side+" × "+s.side+" · filtro "+(channel+1);
-    where="Fila "+row+" · col. "+column;
-    if(mode===0){
-      const start=(channel*s.cin+s.chIn)*9, kernel=weights["conv"+(stage+1)+".weight"];
-      const view=$("kernelView").value, numbers=Array.from(kernel.subarray(start,start+9));
-      if(view!=="weights")for(let i=0;i<9;i++){
-        const y=row+Math.floor(i/3)-1,x=column+i%3-1;
-        const inside=y>=0 && x>=0 && y<s.b.size && x<s.b.size;
-        const v=inside?s.inputs[y*s.b.size+x]/(stage===0?255:1):0;
-        numbers[i]=view==="products"?v*numbers[i]:v;
-      }
-      cells(numbers,3,-1,view!=="patch");
-      const subtotal=numbers.reduce((a,b)=>a+b,0);
-      foot=view==="products"?(stage===0?"Suma "+fmt(subtotal)+" + sesgo ("+fmt(s.b.b[channel])+")":"Aporte del canal "+fmt(subtotal))+" · salida "+fmt(s.outputs[frame]):"Salida "+fmt(s.outputs[frame]);
-    }else if(mode===1){cells([fmt(s.inputs[frame],2)+" → "+fmt(s.outputs[frame],2)],1);foot="máx(0, entrada)";}
-    else {
-      const block=poolBlock(s.b.relu,s.b.size,channel,row,column);
-      cells(block,2,block.indexOf(Math.max(...block)));foot="Máximo "+fmt(s.outputs[frame]);
-    }
-  }else if(s.k===6){
-    const f=Math.floor(frame/49),pos=frame%49;
-    if(!s.flatMaps[f])s.flatMaps[f]=raster(mapSlice(state.flat,7,f),7,7,false,s.extent);
-    field("scanInput",s.flatMaps[f],[pos%7,Math.floor(pos/7),1,1],cyan);
-    field("scanOutput",s.z,[pos,f,1,1],gold,frame);cells([fmt(state.flat[frame])],1);
-    left="Filtro "+(f+1)+" de "+s.depth;right=s.count+" valores";foot="Vector["+frame+"]";where="Índice "+frame;
-    $("flatIndex").value=frame;flatDetail();
-  }else if(s.k===7){
-    const cls=s.top, n=s.count, scores=s.prefix.subarray(frame*data.clases.length,(frame+1)*data.clases.length);
-    field("scanInput",s.a,[frame%49,Math.floor(frame/49),1,1],cyan);
-    scoreChart("scanOutput",scores,s.scale,true,cls);
-    const feature=state.flat[frame],weight=weights["fc.weight"][cls*n+frame];
-    cells([fmt(feature,2)+" × "+fmt(weight,2)],1);foot=data.clases[cls]+" · suma "+fmt(scores[cls],2);
-    left="Índice "+frame;right=frame===n-1?"Logits finales":"Logits parciales";where=(frame+1)+" de "+n;
-  }else{
-    scoreChart("scanInput",state.logits,s.scale,true,frame);scoreChart("scanOutput",state.probs,1,false,frame);
-    cells([percent(state.probs[frame])],1);foot=data.clases[frame];
-    left="Escala de logits";right="Escala de 0 a 100 %";where=data.clases[frame];
+function paintResult(){
+  const ranked=state.probs.map((prob,i)=>({prob,i})).sort((a,b)=>b.prob-a.prob);
+  $("ranks").replaceChildren();
+  for(const {prob,i} of ranked){
+    const row=document.createElement("li"), name=document.createElement("span"), score=document.createElement("span");
+    const rail=document.createElement("span"), bar=document.createElement("b");
+    row.className="rank";rail.className="rail";rail.setAttribute("aria-hidden","true");
+    name.textContent=data.clases[i];score.textContent=prob>0 && prob<.0005?"< 0,1 %":percent(prob);bar.style.width=prob*100+"%";
+    rail.append(bar);row.append(name,score,rail);$("ranks").append(row);
   }
-  $("inputSize").textContent=left;$("resultSize").textContent=right;$("opFoot").textContent=foot;$("positionText").textContent=where;
-}
-function selectOperation(k,fromStart=false){
-  const old=stage;stage=k<6?Math.floor(k/3):k===6?2:3;mode=k<6?k%3:0;softmaxView=k===8;
-  if(old!==stage)channel=0;
-  if(stage<2){
-    const {side}=valuesAt();row=column=fromStart?0:Math.floor(side/2);
-  }
-  render();
-  if(fromStart)showFrame(0);
-}
-function updatePlay(){
-  $("play").textContent=playing?"Ⅱ Pausar":"▶ Animar la red";
-  $("play").setAttribute("aria-pressed",String(playing));
-}
-function pauseFilm(){
-  cancelAnimationFrame(raf);playing=false;updatePlay();
-}
-function duration(){return 5800/Number($("speed").value);}
-function advance(now){
-  if(!playing)return;
-  if(now-origin>=duration()+500){
-    if(scope.k===operations.length-1){pauseFilm();showFrame(scope.top);finishedFilm=true;return;}
-    selectOperation(scope.k+1,true);origin=now;lastDraw=0;
-  }
-  if(now-lastDraw>=65){
-    showFrame(Math.floor(Math.min(1,(now-origin)/duration())*(scope.count-1)));lastDraw=now;
-  }
-  raf=requestAnimationFrame(advance);
-}
-function bindFilm(){
-  function present(on){
-    document.body.classList.toggle("presenting",on);
-    $("present").setAttribute("aria-pressed",String(on));
-    $("present").textContent=on?"Salir de exposición":"Modo exposición";
-  }
-  $("present").onclick=()=>present(!document.body.classList.contains("presenting"));
-  document.addEventListener("keydown",event=>{
-    if(event.key==="Escape" && !$("samplePicker").open && document.body.classList.contains("presenting")){
-      present(false);$("present").focus();
-    }
-  });
-  operations.forEach(([short,title],i)=>{
-    const btn=document.createElement("button"),cv=document.createElement("canvas");cv.width=58;cv.height=40;cv.setAttribute("aria-hidden","true");
-    btn.type="button";btn.append(cv,short);btn.title=title;
-    btn.onclick=()=>{pauseFilm();fresh=false;finishedFilm=false;selectOperation(i);};$("route").append(btn);
-  });
-  $("play").onclick=()=>{
-    if(playing){pauseFilm();if(stage<2)showPixel();return;}
-    if(fresh || finishedFilm)selectOperation(0,true);
-    else if(frame===scope.count-1)showFrame(0);
-    fresh=false;finishedFilm=false;playing=true;updatePlay();lastDraw=0;
-    origin=performance.now()-duration()*frame/(scope.count-1);raf=requestAnimationFrame(advance);
-  };
-  $("position").oninput=()=>{pauseFilm();fresh=false;finishedFilm=false;showFrame(Number($("position").value));if(stage<2)showPixel();};
-  $("resetFilm").onclick=()=>{pauseFilm();fresh=true;selectOperation(0,true);};
-  $("speed").onchange=()=>{if(playing)origin=performance.now()-duration()*frame/(scope.count-1);};
-  $("kernelView").onchange=()=>{pauseFilm();fresh=false;showFrame(frame);showPixel();};
-  $("sceneFilter").onchange=()=>{pauseFilm();fresh=false;channel=Number($("sceneFilter").value);render();};
-  $("scanInput").onclick=e=>{
-    const rect=e.currentTarget.getBoundingClientRect(), u=Math.min(.99999,Math.max(0,(e.clientX-rect.left)/rect.width)),v=Math.min(.99999,Math.max(0,(e.clientY-rect.top)/rect.height));
-    pauseFilm();fresh=false;
-    if(stage<2){showFrame(Math.floor(v*scope.side)*scope.side+Math.floor(u*scope.side));showPixel();}
-    else if(stage===2)showFrame(Math.floor(frame/49)*49+Math.floor(v*7)*7+Math.floor(u*7));
-    else if(scope.k===7)showFrame(Math.floor(v*scope.depth)*49+Math.floor(u*49));
-    else showFrame(Math.max(0,Math.min(9,Math.floor((v*224-6)/21.2))));
-  };
-  $("maskToggle").onclick=()=>{
-    if(!mask){setMask(10,8);$("original").focus({preventScroll:true});return;}
-    pauseFilm();mask=null;editedImage=null;redrawExperiment(originalState);
-  };
-  const garment=$("original");
-  function place(e){
-    const rect=garment.getBoundingClientRect();
-    setMask(Math.floor((e.clientX-rect.left)*28/rect.width)-3,Math.floor((e.clientY-rect.top)*28/rect.height)-3);
-  }
-  garment.onpointerdown=e=>{if(mask){garment.setPointerCapture(e.pointerId);place(e);}};
-  garment.onpointermove=e=>{if(mask && garment.hasPointerCapture(e.pointerId))place(e);};
-  garment.onkeydown=e=>{
-    const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
-    if(mask && delta){e.preventDefault();setMask(mask.x+delta[0],mask.y+delta[1]);}
-  };
-  document.addEventListener("visibilitychange",()=>{if(document.hidden && playing)pauseFilm();});
-}
-let atlasStep=0, tourTimer=0, tourFraction=0;
-const frontFilters=[0,0], atlasOperations=[0,0,5,6,8];
-const atlasNames=["Entrada","Filtros","Reducción","Vector","Predicción"];
-const sceneTitles=["Una prenda, 784 píxeles","Un filtro recorre la prenda","De cuatro valores queda uno","De mapas a una lista","La red elige una categoría"];
-const gentleMotion=matchMedia("(prefers-reduced-motion: reduce)");
-let filmImages;
-function stopTour(){
-  cancelAnimationFrame(tourTimer);tourTimer=0;
-  $("tour").textContent=atlasStep===4?"Volver a ver":tourFraction>0?"Continuar":"Ver recorrido";
-  $("tour").setAttribute("aria-pressed","false");
-}
-function setAtlasStep(step){
-  atlasStep=step;
-  const first=state.blocks[0],second=state.blocks[1];
-  const notes=[
-    "La imagen tiene 28 × 28 píxeles. La ampliación muestra cómo un pequeño trozo de la prenda se representa con distintos tonos de gris.",
-    "Un filtro aprendido combina los nueve píxeles del recuadro. Su respuesta ocupa una casilla del mapa de color. El mismo filtro se usa en toda la imagen.",
-    "El segundo bloque combina los "+first.cout+" mapas del primero. Aquí, después de ReLU, MaxPool conserva el mayor valor de cada grupo de 2 × 2. Así cada mapa pasa de 14 × 14 a 7 × 7.",
-    "Flatten coloca los "+second.cout+" mapas de 7 × 7 en una lista de "+state.flat.length+" valores. Los dos recuadros señalan el mismo valor antes y después de ordenarlo.",
-    "Linear da una puntuación a cada una de las diez clases. Softmax las convierte en probabilidades. Estas son las tres más altas para esta imagen."
-  ];
-  $("sceneCount").textContent="Etapa "+(step+1)+" de 5";
-  $("stopTitle").textContent=sceneTitles[step];$("stopNote").textContent=notes[step];
-  $("filmCanvas").hidden=step===4;$("rankings").hidden=step!==4;
-  $("filmCanvas").setAttribute("aria-label",sceneTitles[step]+". "+notes[step]);
-  $("openStop").textContent=step===4?"Cómo se calcula Softmax":"Ver el cálculo";
-  $("allScores").hidden=step===4;
-  const hasFilters=step===1 || step===2;
-  $("mapFilter").hidden=!hasFilters;
-  if(hasFilters){
-    $("frontFilter").max=state.blocks[step-1].cout;$("frontFilter").value=frontFilters[step-1]+1;
-    $("frontValue").textContent=(frontFilters[step-1]+1)+" de "+state.blocks[step-1].cout;
-  }
-  Array.from($("stations").children).forEach((btn,i)=>btn.setAttribute("aria-pressed",String(i===step)));
-  if(!tourTimer)stopTour();
-  if(step!==4)drawFilm(tourFraction || .48);
-  else if(!gentleMotion.matches)for(const bar of $("rankings").querySelectorAll("b")){
-    bar.animate([{transform:"scaleX(0)"},{transform:"scaleX(1)"}],{duration:420,easing:"ease-out"});
+  const actual=labels[sampleIndex], correct=ranked[0].i===actual;
+  $("truth").textContent=data.clases[actual];$("verdict").textContent=correct?"La red acertó.":"La red se equivocó.";
+  $("verdict").classList.toggle("error",!correct);
+  $("impact").hidden=!$("mask").checked;
+  if($("mask").checked){
+    const old=winner(baseline);
+    $("impact").textContent="Al tapar el centro, "+data.clases[old]+" pasó de "+percent(baseline.probs[old])+" a "+percent(state.probs[old])+".";
   }
 }
-function syncAtlasLabel(){
-  $("atlasActual").hidden=$("actual").hidden;$("atlasActual").textContent=$("actual").textContent;
-  $("atlasReveal").textContent=$("reveal").textContent;
-  $("atlasReveal").setAttribute("aria-expanded",String(!$("actual").hidden));
+function stopAnimation(){
+  clearInterval(timer);timer=null;
+  $("play").setAttribute("aria-pressed","false");$("play").textContent=walked>=49?"Repetir":walked?"Continuar":"Animar";
 }
-function buildFilmImages(){
-  const [first,second]=state.blocks, f=frontFilters[1], extent=limit(second.relu);
-  return {
-    input:raster(source(),28,28,true),
-    filtered:raster(mapSlice(first.raw,28,frontFilters[0]),28,28,false,limit(first.raw)),
-    beforePool:raster(mapSlice(second.relu,14,f),14,14,false,extent),
-    pooled:raster(mapSlice(second.pooled,7,f),7,7,false,extent),
-    vector:raster(state.flat,49,second.cout,false,limit(state.flat)), maps:[]
-  };
+function animate(){
+  if(timer!==null){stopAnimation();return;}
+  if(walked>=49)walked=0;
+  $("play").setAttribute("aria-pressed","true");$("play").textContent="Pausar";
+  timer=setInterval(()=>{
+    showCell((cellIndex+1)%49);walked++;
+    if(walked===49)stopAnimation();
+  },reducedMotion.matches?950:300);
 }
-function drawFilm(progress,scanning=false){
-  const canvas=$("filmCanvas"), ctx=canvas.getContext("2d");
-  const left=48,right=376,top=64,size=216,mid=top+size/2;
-  ctx.clearRect(0,0,canvas.width,canvas.height);ctx.imageSmoothingEnabled=false;
-  ctx.strokeStyle="#648273";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(left+size+17,mid);
-  ctx.lineTo(right-17,mid);ctx.lineTo(right-24,mid-6);ctx.moveTo(right-17,mid);ctx.lineTo(right-24,mid+6);ctx.stroke();
-  function plate(img,x){ctx.drawImage(img,x,top,size,size);}
-  function marker(x,y,w,h){
-    ctx.strokeStyle="#132c23";ctx.lineWidth=5;ctx.strokeRect(x,y,w,h);
-    ctx.strokeStyle="#ffe18a";ctx.lineWidth=3;ctx.strokeRect(x,y,w,h);
+function showSample(i,keepCell=false){
+  walked=0;stopAnimation();sampleIndex=i;
+  let input=images.subarray(i*784,(i+1)*784);
+  if(!keepCell){$("mask").checked=false;baseline=infer(input,weights,data.filtros);}
+  state=baseline;
+  if($("mask").checked){
+    input=input.slice();
+    for(let y=11;y<18;y++)input.fill(0,28*y+11,28*y+18);
+    state=infer(input,weights,data.filtros);
   }
-  function cell(origin,cols,rows,x,y,w=1,h=1){
-    marker(origin+x*size/cols,top+y*size/rows,w*size/cols,h*size/rows);
+  const [first,second]=state.blocks;
+  // Se conservan los canales de referencia al tapar la prenda para poder compararlos.
+  const firstChannel=strongestMap(baseline.blocks[0].pooled,14);
+  secondChannel=strongestMap(baseline.blocks[1].pooled,7);
+  const firstMap=first.pooled.subarray(firstChannel*196,(firstChannel+1)*196);
+  const secondMap=second.pooled.subarray(secondChannel*49,(secondChannel+1)*49);
+  const scale=limit(state.flat);
+  drawMap("inputMap",input,28,28,255,true);drawMap("firstMap",firstMap,14,14,limit(firstMap));
+  drawMap("secondMap",secondMap,7,7,scale);drawMap("vectorMap",state.flat,49,second.cout,scale);
+  for(const [id,count,side] of [["firstShape",first.cout,14],["secondShape",second.cout,7]]){
+    const dims=document.createElement("span"),sep=document.createElement("span");
+    dims.textContent=side+" × "+side;sep.className="sep";sep.textContent=" · ";
+    $(id).replaceChildren(count+" mapas",sep,dims);
   }
-  function shadePending(cols,rows,x,y){
-    if(!scanning)return;
-    const dx=size/cols,dy=size/rows,rest=cols-x-1;
-    ctx.fillStyle="rgba(19,31,26,.76)";
-    ctx.fillRect(right+(x+1)*dx,top+y*dy,rest*dx,dy);
-    ctx.fillRect(right,top+(y+1)*dy,size,(rows-y-1)*dy);
-  }
-  function caption(x,title,details){
-    ctx.textAlign="center";ctx.fillStyle="#1c3d30";ctx.font="600 23px 'Segoe UI', sans-serif";ctx.fillText(title,x+size/2,321);
-    ctx.fillStyle="#465f53";ctx.font="19px 'Segoe UI', sans-serif";ctx.fillText(details,x+size/2,350);
-  }
-  if(atlasStep===0){
-    const pos=Math.floor(progress*52),x=2+pos%18,y=6+Math.floor(pos/18)*5;
-    plate(filmImages.input,left);cell(left,28,28,x,y,5,5);
-    ctx.drawImage(filmImages.input,x,y,5,5,right,top,size,size);
-    ctx.strokeStyle="rgba(240,255,248,.38)";ctx.lineWidth=1;
-    for(let i=1;i<5;i++){
-      const d=i*size/5;ctx.beginPath();ctx.moveTo(right+d,top);ctx.lineTo(right+d,top+size);
-      ctx.moveTo(right,top+d);ctx.lineTo(right+size,top+d);ctx.stroke();
-    }
-    caption(left,mask?"Imagen tapada":"Imagen original","28 × 28 píxeles");caption(right,"Zona ampliada","5 × 5 píxeles");
-  }else if(atlasStep===1){
-    const pos=Math.floor(progress*783),x=pos%28,y=Math.floor(pos/28);
-    plate(filmImages.input,left);plate(filmImages.filtered,right);
-    shadePending(28,28,x,y);
-    const x0=Math.max(x-1,0),y0=Math.max(y-1,0);
-    cell(left,28,28,x0,y0,Math.min(28,x+2)-x0,Math.min(28,y+2)-y0);cell(right,28,28,x,y);
-    caption(left,"Ventana del filtro","3 × 3 píxeles");caption(right,"Mapa de respuesta","Filtro "+(frontFilters[0]+1));
-  }else if(atlasStep===2){
-    const pos=Math.floor(progress*48),x=pos%7,y=Math.floor(pos/7);
-    plate(filmImages.beforePool,left);plate(filmImages.pooled,right);
-    shadePending(7,7,x,y);
-    cell(left,14,14,x*2,y*2,2,2);cell(right,7,7,x,y);
-    caption(left,"Antes de MaxPool","14 × 14 valores");caption(right,"Después de MaxPool","Máximo "+fmt(state.blocks[1].pooled[frontFilters[1]*49+pos],2));
-  }else if(atlasStep===3){
-    const j=Math.floor(progress*(state.flat.length-1)),f=Math.floor(j/49),offset=j%49;
-    if(!filmImages.maps[f])filmImages.maps[f]=raster(mapSlice(state.flat,7,f),7,7,false,limit(state.flat));
-    plate(filmImages.maps[f],left);plate(filmImages.vector,right);
-    shadePending(49,state.blocks[1].cout,offset,f);
-    cell(left,7,7,offset%7,Math.floor(offset/7));cell(right,49,state.blocks[1].cout,offset,f);
-    caption(left,"Mapa "+(f+1),"7 × 7 valores");caption(right,"Vector completo","Índice "+j+" · valor "+fmt(state.flat[j],2));
-  }
+  $("flatShape").textContent=state.flat.length+" valores";
+  paintResult();showCell(keepCell?cellIndex:secondMap.indexOf(Math.max(...secondMap)));
 }
-function paintAtlas(){
-  filmImages=buildFilmImages();
-  $("sampleHeading").textContent="Cambiar prenda · #"+index;$("atlasId").value=index;
-  const top=winner(state),base=winner(originalState);
-  $("atlasGuess").textContent=data.clases[top];$("atlasPct").textContent=percent(state.probs[top]);
-  state.probs.map((prob,i)=>({prob,i})).sort((a,b)=>b.prob-a.prob).slice(0,3).forEach(({prob,i},rank)=>{
-    const line=$("rankings").children[rank];
-    line.children[0].textContent=data.clases[i];line.children[1].textContent=percent(prob);
-    line.querySelector("b").style.width=(100*prob)+"%";
-  });
-  for(const btn of $("sampleShelf").children)btn.setAttribute("aria-pressed",String(Number(btn.dataset.specimen)===index));
-  $("quickMask").textContent=mask?"Restaurar imagen":"Tapar el centro";$("quickMask").setAttribute("aria-pressed",String(!!mask));
-  $("impact").textContent=mask?"Para «"+data.clases[base]+"», la probabilidad pasó de "+percent(originalState.probs[base])+" a "+percent(state.probs[base])+".":"Oculta 7 × 7 píxeles para probar cuánto influyen en la predicción.";
-  syncAtlasLabel();setAtlasStep(atlasStep);
+function readSample(){
+  clearTimeout(inputTimer);
+  const input=$("sampleId"), i=input.valueAsNumber;
+  const valid=input.validity.valid && Number.isInteger(i) && i>=0 && i<labels.length;
+  $("sampleError").hidden=valid;input.setAttribute("aria-invalid",String(!valid));
+  if(valid && i!==sampleIndex)showSample(i);
 }
-function switchView(map,operation){
-  pauseFilm();stopTour();document.body.classList.toggle("atlasOpen",map);$("atlas").hidden=!map;
-  $("pageTitle").textContent=map?"De píxeles a prendas":"Lupa de capas";$("overviewBtn").hidden=map;
-  if(map){paintAtlas();$("stations").children[atlasStep].focus({preventScroll:true});}
-  else{
-    fresh=false;finishedFilm=false;selectOperation(operation);
-    if((atlasStep===1 && operation===0) || (atlasStep===2 && operation===5)){
-      channel=frontFilters[atlasStep-1];render();
-    }
-    $("sceneTitle").focus({preventScroll:true});
-  }
-  window.scrollTo(0,0);
-}
-function bindAtlas(){
-  for(const [i,name] of atlasNames.entries()){
-    const btn=document.createElement("button");btn.type="button";btn.className="station";btn.textContent=name;
-    btn.onclick=()=>{stopTour();tourFraction=0;setAtlasStep(i);};$("stations").append(btn);
-  }
-  for(let i=0;i<3;i++){
-    const row=document.createElement("div"),rail=document.createElement("i");
-    row.className="rankLine";rail.append(document.createElement("b"));
-    row.append(document.createElement("span"),document.createElement("span"),rail);$("rankings").append(row);
-  }
-  function pickSample(i){loadSample(i);$("samplePicker").open=false;$("sampleHeading").focus();}
-  for(const i of [4,40,0,861,8,1]){
-    const btn=document.createElement("button"),cv=document.createElement("canvas");
-    paint(cv,images.subarray(i*784,(i+1)*784),28,28,255,true);cv.setAttribute("aria-hidden","true");
-    btn.type="button";btn.dataset.specimen=i;btn.setAttribute("aria-label","Mostrar prenda "+i);btn.append(cv,"#"+i);
-    btn.onclick=()=>pickSample(i);$("sampleShelf").append(btn);
-  }
-  $("samplePicker").ontoggle=()=>{if($("samplePicker").open)stopTour();};
-  document.addEventListener("click",e=>{if(!$("samplePicker").contains(e.target))$("samplePicker").open=false;});
-  document.addEventListener("keydown",e=>{if(e.key==="Escape" && $("samplePicker").open){$("samplePicker").open=false;$("sampleHeading").focus();}});
-  $("overviewBtn").onclick=()=>switchView(true);
-  $("sceneTitle").tabIndex=-1;$("openStop").onclick=()=>switchView(false,atlasOperations[atlasStep]);
-  $("allScores").onclick=()=>switchView(false,8);$("atlasReveal").onclick=()=>$("reveal").click();
-  $("atlasSampleForm").onsubmit=e=>{e.preventDefault();pickSample($("atlasId").valueAsNumber);};
-  $("frontFilter").oninput=()=>{
-    stopTour();frontFilters[atlasStep-1]=Number($("frontFilter").value)-1;paintAtlas();
-  };
-  $("quickMask").onclick=()=>{
-    stopTour();
-    if(mask){mask=null;editedImage=null;redrawExperiment(originalState);}
-    else setMask(11,11);
-  };
-  $("tour").onclick=()=>{
-    if(tourTimer){stopTour();return;}
-    if(atlasStep===4){tourFraction=0;setAtlasStep(0);}
-    $("tour").textContent="Pausar";$("tour").setAttribute("aria-pressed","true");
-    const durationMs=4900;
-    let startTime=performance.now()-tourFraction*durationMs,previousDraw=-100;
-    function tick(now){
-      tourFraction=Math.min(1,(now-startTime)/durationMs);
-      if(!gentleMotion.matches && now-previousDraw>=55){drawFilm(tourFraction,true);previousDraw=now;}
-      if(tourFraction>=1){
-        tourFraction=0;startTime=now;setAtlasStep(atlasStep+1);
-        if(atlasStep===4){stopTour();return;}
-      }
-      tourTimer=requestAnimationFrame(tick);
-    }
-    tourTimer=requestAnimationFrame(tick);
-  };
-  document.addEventListener("visibilitychange",()=>{if(document.hidden)stopTour();});
+function bindControls(){
+  $("controls").onsubmit=e=>{e.preventDefault();readSample();};
+  $("sampleId").oninput=()=>{clearTimeout(inputTimer);inputTimer=setTimeout(readSample,220);};
+  $("sampleId").onchange=readSample;
+  $("mask").onchange=()=>showSample(sampleIndex,true);
+  $("play").onclick=animate;
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)stopAnimation();});
 }
 function start(){
   const raw=$("model-data").textContent.trim();
@@ -970,7 +328,7 @@ function start(){
   }
   if(images.length!==784*labels.length || labels.length!==10000)throw new Error("Faltan imágenes o etiquetas de prueba.");
   weights=Object.fromEntries(Object.entries(data.pesos).map(([k,v])=>[k,new Float32Array(decode64(v).buffer)]));
-  bind();bindFilm();bindAtlas();loadSample(4);$("app").hidden=false;$("loading").hidden=true;$("present").hidden=false;$("samplePicker").hidden=false;
+  bindControls();showSample(4);$("app").hidden=false;$("controls").hidden=false;$("loading").hidden=true;
 }
 try {
   start();
