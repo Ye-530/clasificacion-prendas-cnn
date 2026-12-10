@@ -22,14 +22,27 @@ Para la exposición, compara los casos **4** y **40**. Ambos tienen la etiqueta 
 
 ## Ejecutar el notebook
 
-Desde la carpeta del proyecto, con Python 3.11 y un entorno virtual activo, ejecuta estos comandos.
+Descarga y extrae el ZIP completo, o clona el repositorio. La carpeta puede tener cualquier nombre. El notebook, `requirements.txt` y `modelo_prendas.pt` van al mismo nivel que `datos/` y `demo/`. Las imágenes se leen de `datos/` y el explorador se escribe en `demo/Explorador_CNN.html`. Si un archivo de datos falta o está dañado, el lector intenta recuperarlo en `datos/`.
 
-```console
-python -m pip install -r requirements.txt
-python -m jupyterlab Clasificacion_de_prendas.ipynb
+Con **Python 3.11** instalado, abre una terminal en la carpeta que contiene el notebook. Estos comandos crean el entorno dentro del proyecto e inician JupyterLab.
+
+**Windows (PowerShell)**
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m jupyterlab Clasificacion_de_prendas.ipynb
 ```
 
-En Jupyter puedes elegir **Ejecutar todo** para entrenar y evaluar las dos configuraciones. Para usar el modelo guardado, ejecuta las celdas **DEMO A, B, C y D** en orden. Después usa **E** para clasificar una prenda o **F** para abrir el explorador dentro del notebook. Los datos están en `datos/` y los pesos entrenados en `modelo_prendas.pt`. [Notebook del proyecto](Clasificacion_de_prendas.ipynb)
+**macOS y Linux**
+
+```sh
+python3.11 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m jupyterlab Clasificacion_de_prendas.ipynb
+```
+
+En VS Code también puedes abrir la carpeta del proyecto y seleccionar el intérprete de `.venv` como kernel del notebook. **Ejecutar todo** entrena y evalúa las dos CNN en CPU. Una vez instaladas las dependencias, la entrega completa funciona sin internet. Para clasificar con los pesos incluidos, las celdas **DEMO A, B, C y D** preparan el modelo, **E** realiza una predicción y **F** genera el explorador. [Notebook del proyecto](Clasificacion_de_prendas.ipynb)
 
 ## Comprobar la demo
 
