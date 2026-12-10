@@ -27,16 +27,40 @@ nav{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:15px;border:1
 #kernelView{max-width:100%;color:#f6fbff;background:#284058;border:1px solid #638098;padding:3px;font-size:13px}.operator small{display:block}
 @media(min-width:731px) and (max-height:900px){header{padding:12px 0}h1{margin:15px 0 5px;font-size:clamp(32px,3.5vw,48px)}.lead{margin-bottom:13px}.bench{padding:18px 22px}.scene{grid-template-columns:minmax(0,1fr) minmax(112px,.78fr) minmax(0,1fr);padding:4px 0}.scene figure{width:min(100%,clamp(152px,23vh,208px));justify-self:center}.sceneNote{min-height:0;margin:8px 0 12px}.route{margin:12px 0 8px}}
 @media(prefers-reduced-motion:reduce){.meter i{transition:none}}
+.headline{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#present{min-height:40px;background:var(--white);font-weight:650;border-color:var(--green)}
+#present[aria-pressed=true]{background:var(--ink);color:white}.headline h1{margin-bottom:4px}
+.scene figcaption{display:flex;align-items:center;gap:7px}
+.scene figure:first-child figcaption::before,.scene figure:last-child figcaption::before{content:"";width:10px;height:10px;border:2px solid var(--cyan);flex-shrink:0}
+.scene figure:last-child figcaption::before{border-color:var(--gold)}
+.changeChart{margin-top:12px;padding:10px 0 0;border-top:1px solid #acbfc5}
+.changeChart p{font-weight:650;margin:0 0 8px}.changeRow{display:grid;align-items:center;grid-template-columns:55px 1fr 61px;gap:6px;margin-block:5px;font-size:13px}
+.changeRow output{text-align:right;font-variant-numeric:tabular-nums}.changeRail{height:8px;background:#c8d8da;border-radius:4px;overflow:hidden}
+.changeRail i{display:block;height:100%;background:#476377}.changeRow:last-child i{background:#117169}
+.presenting .detail,.presenting .credits,.presenting header,.presenting .lead{display:none}
+.presenting .wrap{max-width:1580px;padding-inline:clamp(10px,2vw,30px)}
+.presenting .headline{margin:10px 0}.presenting .headline h1{font-size:clamp(22px,2.4vw,34px);margin:0}
+.presenting .route button{font-size:14px}.presenting .scene figcaption,.presenting .sourceHead h2{font-size:clamp(16px,1.4vw,22px)}
+.presenting .sceneNote{font-size:clamp(16px,1.35vw,21px)}.presenting #liveGuess{font-size:clamp(17px,1.45vw,22px)}
+.presenting #opValues span{font-size:clamp(12px,1.15vw,19px)}.presenting .scene small{font-size:clamp(11px,1vw,16px)}
+@media(min-width:940px){.presenting .scene figure{width:min(100%,32vh,355px)}.presenting .source{padding:18px}.presenting .scene{grid-template-columns:minmax(0,1fr) minmax(105px,.7fr) minmax(0,1fr)}}
+@media(max-width:590px){
+  .headline h1{font-size:clamp(25px,6.7vw,36px);margin-top:12px}.headline{gap:5px}.headline #present{font-size:13px;min-height:35px}
+  .route{display:flex;overflow-x:auto;gap:4px;scrollbar-width:thin;scrollbar-color:#72899c var(--screen);padding-bottom:5px}
+  .route button,.presenting .route button{flex:0 0 59px;font-size:12px;min-height:45px}
+  .presenting .scene figcaption{font-size:13px}.scene figcaption{gap:4px}.scene figure figcaption::before{width:7px;height:7px}
+}
 </style>
 </head><body><main class="wrap">
 <header><strong>Laboratorio de Deep Learning</strong><span>Fashion-MNIST · UMSS</span></header>
-<h1>Explorador de capas</h1><p class="lead">Sigue el viaje de una prenda por la red convolucional. Pausa el cálculo o cambia los píxeles y observa su predicción.</p>
+<div class="headline"><h1>Explorador de capas</h1><button type="button" id="present" aria-pressed="false" hidden>Modo exposición</button></div>
+<p class="lead">Sigue una prenda de 28 × 28 píxeles hasta su categoría. Anima la red o tapa una zona para probar qué cambia.</p>
 <p id="loading" role="status">Cargando las imágenes y los pesos del modelo…</p>
 <p id="recovery" hidden><a href="./Explorador_CNN.html">Abrir la demo con los datos incluidos</a>. Si el archivo está incompleto, vuelve a extraer la carpeta <code>demo</code> del ZIP.</p>
 <noscript>La interacción necesita JavaScript. Abre el archivo <code>demo/Explorador_CNN.html</code> en tu navegador.</noscript>
 <div id="app" class="layout" hidden>
 <section class="bench" aria-label="Animación de la red entrenada">
-<div class="benchTop"><div><p class="instrument">Recorrido de la señal</p><h2 id="sceneTitle">Convolución 1</h2></div>
+<div class="benchTop"><div><p class="instrument" id="operationCount"></p><h2 id="sceneTitle">Convolución 1</h2></div>
 <button id="play" type="button" aria-pressed="false">▶ Animar la red</button></div>
 <div id="route" class="route" aria-label="Saltar a una operación"></div>
 <div class="scene"><figure><figcaption id="inputTitle"></figcaption><canvas id="scanInput" width="224" height="224" aria-label="Entrada de la operación y región seleccionada"></canvas><small id="inputSize"></small></figure>
@@ -52,7 +76,10 @@ nav{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:15px;border:1
 <aside class="left"><div class="source"><div class="sourceHead"><h2>Imagen de entrada</h2><span id="sampleNum"></span></div>
 <div class="experiment"><div class="black"><div class="cloth"><canvas id="original" width="28" height="28" tabindex="0" aria-label="Imagen de la prenda. Al activar la zona tapada, usa las flechas para moverla."></canvas><i id="maskBox" hidden></i></div></div>
 <div><button id="maskToggle" aria-pressed="false">Tapar una zona</button><p id="maskHelp">Oculta una parte de la prenda para probar si cambia la predicción.</p></div></div>
-<div class="compare"><div id="liveGuess"></div><div class="meter" aria-hidden="true"><i id="liveFill"></i></div><div id="reference"></div></div></div>
+<div class="compare"><div id="liveGuess"></div><div class="meter" aria-hidden="true"><i id="liveFill"></i></div><div id="reference"></div>
+<div id="changeChart" class="changeChart" hidden><p id="changeTitle"></p>
+<div class="changeRow"><span>Original</span><span class="changeRail" aria-hidden="true"><i id="baseBar"></i></span><output id="basePct" aria-label="Probabilidad original"></output></div>
+<div class="changeRow"><span>Tapada</span><span class="changeRail" aria-hidden="true"><i id="maskBar"></i></span><output id="maskPct" aria-label="Probabilidad con zona tapada"></output></div></div></div></div>
 <div class="controls"><form id="sampleForm"><label for="sampleId">Índice de prueba (0–9999)</label>
 <div class="formrow"><input id="sampleId" type="number" required min="0" max="9999" step="1" value="4"><button type="submit">Ver</button></div></form>
 <div class="preset"><button type="button" data-sample="4">Caso 4</button><button type="button" data-sample="40">Caso 40</button><button id="random">Al azar</button></div>
@@ -385,7 +412,15 @@ function paintExperiment(){
   const best=winner(state), base=winner(originalState);
   $("liveGuess").textContent="Predicción · "+data.clases[best]+" · "+percent(state.probs[best]);
   $("liveFill").style.width=state.probs[best]*100+"%";
-  $("reference").textContent=mask?"Para "+data.clases[base]+": "+percent(originalState.probs[base])+" en la original → "+percent(state.probs[base])+" con la zona tapada.":"Imagen original · 28 × 28 píxeles";
+  $("reference").textContent=mask?"Predicción con la zona tapada":"Imagen original · 28 × 28 píxeles";
+  $("changeChart").hidden=!mask;
+  if(mask){
+    $("changeTitle").textContent="Probabilidad de «"+data.clases[base]+"»";
+    for(const [key,probability] of [["base",originalState.probs[base]],["mask",state.probs[base]]]){
+      $(key+"Bar").style.width=(100*probability)+"%";
+      $(key+"Pct").textContent=percent(probability);
+    }
+  }
   $("maskBox").hidden=!mask;$("original").classList.toggle("edit",!!mask);
   $("maskToggle").setAttribute("aria-pressed",String(!!mask));$("maskToggle").textContent=mask?"Quitar zona tapada":"Tapar una zona";
   $("maskHelp").textContent=mask?"Mueve el cuadro sobre la imagen con el dedo, el ratón o las flechas.":"Oculta una parte de la prenda para probar si cambia la predicción.";
@@ -463,8 +498,14 @@ function prepareScene(){
   }
   if(b)opts.value=channel;
   $("sceneTitle").textContent=operations[k][1];
+  $("operationCount").textContent="Operación "+(k+1)+" de "+operations.length+" · "+operations[k][0];
   for(const [i,btn] of [...$("route").children].entries()){
     if(i===k)btn.setAttribute("aria-current","step");else btn.removeAttribute("aria-current");
+  }
+  const route=$("route"), active=route.children[k];
+  if(route.scrollWidth>route.clientWidth){
+    const distance=active.getBoundingClientRect().left-route.getBoundingClientRect().left;
+    if(distance<0 || distance+active.offsetWidth>route.clientWidth)route.scrollLeft+=distance-(route.clientWidth-active.offsetWidth)/2;
   }
   const firstFilter=stage===0?"Píxeles de la prenda":"Mapa de entrada "+(scope.chIn+1);
   const convNote=stage===0?"El cuadro celeste recorre la prenda. El filtro multiplica los nueve píxeles por sus pesos y suma el sesgo. Cada posición produce una casilla del mapa.":"El filtro combina los "+data.filtros+" mapas anteriores. A la izquierda ves un canal. La casilla de salida reúne los productos de todos los canales y el sesgo.";
@@ -600,6 +641,17 @@ function advance(now){
   raf=requestAnimationFrame(advance);
 }
 function bindFilm(){
+  function present(on){
+    document.body.classList.toggle("presenting",on);
+    $("present").setAttribute("aria-pressed",String(on));
+    $("present").textContent=on?"Salir de exposición":"Modo exposición";
+  }
+  $("present").onclick=()=>present(!document.body.classList.contains("presenting"));
+  document.addEventListener("keydown",event=>{
+    if(event.key==="Escape" && document.body.classList.contains("presenting")){
+      present(false);$("present").focus();
+    }
+  });
   operations.forEach(([short,title],i)=>{
     const btn=document.createElement("button"),cv=document.createElement("canvas");cv.width=58;cv.height=40;cv.setAttribute("aria-hidden","true");
     btn.type="button";btn.append(cv,short);btn.title=title;
@@ -659,7 +711,7 @@ function start(){
   }
   if(images.length!==784*labels.length || labels.length!==10000)throw new Error("Faltan imágenes o etiquetas de prueba.");
   weights=Object.fromEntries(Object.entries(data.pesos).map(([k,v])=>[k,new Float32Array(decode64(v).buffer)]));
-  bind();bindFilm();loadSample(4);$("app").hidden=false;$("loading").hidden=true;
+  bind();bindFilm();loadSample(4);$("app").hidden=false;$("loading").hidden=true;$("present").hidden=false;
 }
 try {
   start();

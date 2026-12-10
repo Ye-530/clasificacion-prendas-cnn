@@ -4,9 +4,9 @@ Proyecto final de Deep Learning de la UMSS. Una red convolucional entrenada con 
 
 ## Probar la demo
 
-Descarga y extrae el proyecto o clona el repositorio. Abre `demo/Explorador_CNN.html` en tu navegador y pulsa **Animar la red**. Puedes pausar el filtro sobre una manga, comparar qué píxeles conserva MaxPool y tapar una zona de la prenda para ver cómo cambia la predicción. El explorador funciona sin instalar Python y sin conexión a internet.
+Descarga y extrae el proyecto o clona el repositorio. Abre `demo/Explorador_CNN.html` en tu navegador y pulsa **Animar la red**. Para proyectarla, activa **Modo exposición**. Puedes pausar el filtro sobre una manga, comparar qué píxeles conserva MaxPool y tapar una zona de la prenda para ver cómo cambia la predicción. El explorador funciona sin instalar Python y sin conexión a internet.
 
-La entrega preparada para llevar a clase está disponible como `Entrega_Final_Prendas.zip`. [Descargar el ZIP de la entrega](https://github.com/Ye-530/clasificacion-prendas-cnn/releases/download/v1.0/Entrega_Final_Prendas.zip)
+La entrega preparada para llevar a clase está disponible como `Entrega_Final_Prendas.zip`. [Descargar el ZIP de la entrega](https://github.com/Ye-530/clasificacion-prendas-cnn/releases/latest/download/Entrega_Final_Prendas.zip)
 
 Para la exposición, compara los casos **4** y **40**. Ambos tienen la etiqueta real *Camisa* y la red les asigna categorías distintas. [Guía de exposición](Guia_de_exposicion.pdf)
 
