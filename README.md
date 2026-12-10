@@ -6,23 +6,30 @@ Proyecto final de Deep Learning de la UMSS. Una red convolucional entrenada con 
 
 ## Informe del proyecto
 
-El informe presenta el diseño de la CNN, la comparación de configuraciones y el análisis de errores. Las figuras 7 a 9 siguen una imagen por las capas, comparan dos predicciones y miden el efecto de ocultar una región. [Informe en PDF](Informe_final_clasificacion_de_prendas.pdf) · [Informe editable en Word](Informe_final_clasificacion_de_prendas.docx)
+El informe presenta el diseño de la CNN, la comparación de configuraciones y el análisis de errores. Las figuras 7 a 11 muestran las activaciones de las capas, las diferencias entre predicciones, el efecto de ocultar parte de una prenda y el cálculo de una convolución en el explorador. [Informe en PDF](Informe_final_clasificacion_de_prendas.pdf) · [Informe editable en Word](Informe_final_clasificacion_de_prendas.docx)
 
 ## Probar la demo
 
-Abre `demo/Explorador_CNN.html` desde la carpeta extraída. **Animar la red** recorre las nueve operaciones en 21,6 segundos a 1×. La línea dorada indica el avance de la operación actual. En las capas convolucionales, la tira inferior muestra cómo se llenan los 16 o 32 mapas a la vez.
+Abre `demo/Explorador_CNN.html` desde la carpeta del proyecto. **Animar la red** recorre las nueve operaciones en 21,6 segundos a 1×. La línea dorada indica el avance de la operación actual. En las capas convolucionales, la tira inferior muestra cómo se llenan los 16 o 32 mapas a la vez.
 
 **Toca o arrastra** sobre la entrada o la salida para escoger una posición. Al soltar verás cómo se obtiene ese valor. En Conv2d, el marco celeste señala el parche y el amarillo marca su respuesta. **Ver cálculo** repite el detalle y **Continuar** retoma el recorrido donde lo dejaste. También puedes usar las flechas sobre los mapas y pulsar Intro para ver el cálculo. Para comparar filtros durante el barrido, pulsa una miniatura de la tira inferior o usa el selector **Filtro**.
 
 El panel lateral permite elegir una prenda, revelar la etiqueta o tapar una región. **Inspeccionar una capa** abre la galería de filtros y los cálculos detallados debajo del recorrido. El explorador se puede usar sin conexión y sin instalar Python.
 
-La entrega preparada para llevar a clase está disponible como `Entrega_Final_Prendas.zip`. [Descargar el ZIP de la entrega](https://github.com/Ye-530/clasificacion-prendas-cnn/releases/latest/download/Entrega_Final_Prendas.zip) · [Video del recorrido completo con la prenda 4](https://github.com/Ye-530/clasificacion-prendas-cnn/releases/latest/download/Recorrido_CNN.mp4)
+El video registra las nueve operaciones de la demo con una camisa. [Video del recorrido completo con la prenda 4](https://github.com/Ye-530/clasificacion-prendas-cnn/releases/latest/download/Recorrido_CNN.mp4)
 
 Para la exposición, compara los casos **4** y **40**. Ambos tienen la etiqueta real *Camisa* y la red les asigna categorías distintas. [Guía de exposición](Guia_de_exposicion.pdf)
 
 ## Ejecutar el notebook
 
-Descarga y extrae el ZIP completo, o clona el repositorio. La carpeta puede tener cualquier nombre. El notebook, `requirements.txt` y `modelo_prendas.pt` van al mismo nivel que `datos/` y `demo/`. Las imágenes se leen de `datos/` y el explorador se escribe en `demo/Explorador_CNN.html`. Si un archivo de datos falta o está dañado, el lector intenta recuperarlo en `datos/`.
+Para ejecutar el proyecto en una laptop, clona el repositorio y abre su carpeta.
+
+```sh
+git clone https://github.com/Ye-530/clasificacion-prendas-cnn.git
+cd clasificacion-prendas-cnn
+```
+
+La carpeta puede tener cualquier nombre. El notebook, `requirements.txt` y `modelo_prendas.pt` van al mismo nivel que `datos/` y `demo/`. Las imágenes se leen de `datos/` y el explorador se escribe en `demo/Explorador_CNN.html`. Si un archivo de datos falta o está dañado, el lector intenta recuperarlo en `datos/`.
 
 Con **Python 3.11** instalado, abre una terminal en la carpeta que contiene el notebook. Estos comandos crean el entorno dentro del proyecto e inician JupyterLab.
 
