@@ -46,10 +46,14 @@ nav{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:15px;border:1
 @media(prefers-reduced-motion:reduce){.scene figure{transition:none}}
 .scoreHead,.prob{display:grid;grid-template-columns:minmax(68px,.8fr) minmax(36px,.38fr) minmax(42px,2fr) minmax(52px,.55fr);align-items:center;gap:8px}
 .scoreHead{font-size:13px;color:var(--dim);margin-top:10px}.scoreHead span:nth-child(2){text-align:right}.scoreHead span:last-child{grid-column:3/5;text-align:right}
+.filmStatus{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid #42566a;padding-top:8px;margin:5px 0 8px}
+#filmStatus{font-size:14px;font-weight:650;color:#e2eff5;line-height:1.3;flex:1 1 210px}
+.bank{display:flex;align-items:center;gap:6px}.bank small{color:#bbccd8;font-size:12px}.bank canvas{width:min(200px,35vw);height:auto;max-height:42px;image-rendering:pixelated}
+#route button[data-done]{border-top-color:#85c8bf}#route button[aria-current=step]{border-top-color:var(--gold)}
 </style>
 </head><body><main class="wrap">
 <header><strong>Laboratorio de Deep Learning</strong><span>Fashion-MNIST · UMSS</span></header>
-<h1>Explorador de capas</h1><p class="lead">Elige una capa o pulsa «Animar la red» para seguir una prenda desde los píxeles hasta la predicción.</p>
+<h1>Explorador de capas</h1><p class="lead">Pulsa «Animar la red» para seguir el recorrido completo. Cada capa muestra un cálculo y termina de llenar su salida antes de pasar a la siguiente.</p>
 <p id="loading" role="status">Cargando las imágenes y los pesos del modelo…</p>
 <p id="recovery" hidden><a href="./Explorador_CNN.html">Abrir la demo con los datos incluidos</a>. Si el archivo está incompleto, vuelve a extraer la carpeta <code>demo</code> del ZIP.</p>
 <noscript>La interacción necesita JavaScript. Abre el archivo <code>demo/Explorador_CNN.html</code> en tu navegador.</noscript>
@@ -62,6 +66,7 @@ nav{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:15px;border:1
 <div class="operator"><span id="opName"></span><select id="kernelView" aria-label="Qué mostrar en la ventana de convolución"><option value="guided">Paso a paso</option><option value="weights">Pesos</option><option value="patch">Entrada</option><option value="products">Productos</option></select><div id="stepCaption"></div><div id="opValues"></div><small id="opFoot"></small></div>
 <figure><figcaption id="resultTitle"></figcaption><canvas id="scanOutput" width="224" height="224" aria-label="Salida y avance del cálculo"></canvas><small id="resultSize"></small></figure></div>
 <p id="sceneNote" class="sceneNote"></p>
+<div class="filmStatus"><span id="filmStatus"></span><div class="bank" id="bank"><small id="bankSize"></small><canvas id="channelBank" role="img" aria-label="Mapas de salida de todos los filtros"></canvas></div></div>
 <div class="transport"><label for="position" id="positionLabel">Posición del filtro</label><output id="positionText" for="position"></output>
 <input id="position" type="range" min="0" step="1" value="0">
 <div class="playOptions"><label id="filterLabel" for="sceneFilter">Filtro <select id="sceneFilter"></select></label>
@@ -151,7 +156,8 @@ const gzipReader = (() => {
 <script>
 "use strict";
 const $ = (id) => document.getElementById(id);
-const fmt = (x,n=3) => x.toLocaleString("es",{minimumFractionDigits:n,maximumFractionDigits:n});
+const numberFormats=Array.from({length:4},(_,n)=>new Intl.NumberFormat("es",{minimumFractionDigits:n,maximumFractionDigits:n}));
+const fmt=(x,n=3)=>numberFormats[n].format(x);
 const percent = x => fmt(x*100,1)+" %";
 function decode64(s) {
   const decoded=atob(s);
@@ -248,6 +254,7 @@ function loadSample(i){
   index=i;$("sampleId").value=i;$("sampleNum").textContent="#"+i;
   $("actual").hidden=true;$("reveal").textContent="Revelar etiqueta real";$("reveal").setAttribute("aria-expanded","false");
   originalState=infer(source(),weights,data.filtros);state=originalState;
+  stage=0;mode=0;channel=0;row=13;column=13;
   paintExperiment();
   render();
 }
@@ -453,6 +460,31 @@ function paintRoute(){
     }
   });
 }
+// Cada recuadro usa el mismo canal y escala que el mapa ampliado.
+function channelBank(values,side,count,extent){
+  const columns=Math.min(16,count),tile=side+2,rows=Math.ceil(count/columns);
+  const sheet=document.createElement("canvas");sheet.width=columns*tile;sheet.height=rows*tile;
+  const ctx=sheet.getContext("2d");ctx.fillStyle="#172b44";ctx.fillRect(0,0,sheet.width,sheet.height);
+  for(let ch=0;ch<count;ch++){
+    ctx.drawImage(raster(mapSlice(values,side,ch),side,side,false,extent),ch%columns*tile+1,Math.floor(ch/columns)*tile+1);
+  }
+  return {sheet,columns,tile,count,side};
+}
+function paintBank(until){
+  const {sheet,columns,tile,count,side}=scope.bank,cv=$("channelBank");
+  if(cv.width!==sheet.width || cv.height!==sheet.height){cv.width=sheet.width;cv.height=sheet.height;}
+  const ctx=cv.getContext("2d");ctx.drawImage(sheet,0,0);
+  const next=until+1, row=Math.floor(next/side),col=next%side;
+  if(row<side){
+    ctx.fillStyle="#0c1929";
+    for(let ch=0;ch<count;ch++){
+      const x=ch%columns*tile+1,y=Math.floor(ch/columns)*tile+1;
+      ctx.fillRect(x+col,y+row,side-col,1);ctx.fillRect(x,y+row+1,side,side-row-1);
+    }
+  }
+  ctx.strokeStyle=gold;ctx.lineWidth=1;
+  ctx.strokeRect(channel%columns*tile+.5,Math.floor(channel/columns)*tile+.5,side+1,side+1);
+}
 function setupScope(){
   const k=opIndex(), n=state.flat.length, depth=state.blocks[1].cout;
   if(stage<2){
@@ -462,9 +494,10 @@ function setupScope(){
     if(mode===0) inputs=stage===0?source():mapSlice(state.blocks[0].pooled,b.size,chIn);
     else inputs=mapSlice(mode===1?b.raw:b.relu,b.size,channel);
     const outputs=mapSlice(values,side,channel);
-    return {k,b,cin,chIn,side,inputs,outputs,count:side*side,
+    const extent=limit(mode===1?b.raw:mode===2?b.relu:values);
+    return {k,b,cin,chIn,side,inputs,outputs,count:side*side,bank:channelBank(values,side,b.cout,extent),
       a:raster(inputs,b.size,b.size,stage===0 && mode===0,mode===0?null:limit(mode===1?b.raw:b.relu)),
-      z:raster(outputs,side,side,false,limit(mode===1?b.raw:mode===2?b.relu:values))};
+      z:raster(outputs,side,side,false,extent)};
   }
   if(k===6)return {k,count:n,side:7,depth,flatMaps:[],extent:limit(state.flat),z:raster(state.flat,49,depth)};
   if(k===7){
@@ -480,6 +513,7 @@ function setupScope(){
 }
 function prepareScene(){
   scope=setupScope();const k=scope.k, b=stage<2?scope.b:null;
+  $("bank").hidden=!b;if(b)$("bankSize").textContent=b.cout+" mapas";
   const opts=$("sceneFilter");$("filterLabel").hidden=!b;
   if(b && opts.length!==b.cout){
     opts.replaceChildren();for(let f=0;f<b.cout;f++)opts.add(new Option(String(f+1),String(f)));
@@ -505,17 +539,17 @@ function prepareScene(){
   $("kernelView").hidden=stage>=2 || mode!==0;$("opName").hidden=!$("kernelView").hidden;
   $("position").max=scope.count-1;
   let start=stage<2?row*scope.side+column:k===6?Number($("flatIndex").value):k===8?scope.top:scope.count-1;
-  showFrame(start);
+  showFrame(start);updatePlay();
 }
 function field(id,layer,box,accent,until=null){
   const cv=$(id), ctx=cv.getContext("2d"), w=cv.width,h=cv.height;
   ctx.imageSmoothingEnabled=false;ctx.drawImage(layer,0,0,w,h);
   const dx=w/layer.width,dy=h/layer.height;
   if(until!==null && until<0){
-    ctx.fillStyle="rgba(9,19,33,.70)";ctx.fillRect(0,0,w,h);
+    ctx.fillStyle="#101d2a";ctx.fillRect(0,0,w,h);
   }else if(until!==null){
     const y=Math.floor(until/layer.width),x=until%layer.width;
-    ctx.fillStyle="rgba(9,19,33,.70)";
+    ctx.fillStyle="#101d2a";
     ctx.fillRect((x+1)*dx,y*dy,w,dy);ctx.fillRect(0,(y+1)*dy,w,h);
   }
   if(box){
@@ -524,7 +558,7 @@ function field(id,layer,box,accent,until=null){
     ctx.strokeStyle=accent;ctx.lineWidth=2;ctx.strokeRect(x*dx+1,y*dy+1,bw*dx-2,bh*dy-2);
   }
 }
-function scoreChart(id,values,range,signed,selected){
+function scoreChart(id,values,range,signed,selected,visible=values.length){
   const cv=$(id), ctx=cv.getContext("2d"), w=cv.width,h=cv.height;
   ctx.fillStyle="#101d2a";ctx.fillRect(0,0,w,h);
   const left=86, right=w-10, base=signed?(left+right)/2:left;
@@ -534,6 +568,7 @@ function scoreChart(id,values,range,signed,selected){
   for(let i=0;i<values.length;i++){
     const y=6+i*pitch,chosen=i===selected;
     ctx.fillStyle=chosen?gold:"#d0dce5";ctx.fillText(data.clases[i],4,y+pitch/2,left-8);
+    if(i>=visible)continue;
     const len=span*values[i]/(range||1);
     ctx.fillStyle=chosen?gold:values[i]<0?"#ed9f91":cyan;
     ctx.fillRect(base,y+4,len,pitch-8);
@@ -552,16 +587,24 @@ function cells(items,cols,highlight=-1,weightsView=false){
 }
 function showFrame(pos){
   const s=scope;frame=Math.max(0,Math.min(s.count-1,pos));$("position").value=frame;
-  const written=phase==="quieta" || phase==="salida";
+  const sweeping=phase==="barrido" && playing;
+  const written=["quieta","barrido","salida","listo"].includes(phase);
+  const until=film ? frame-(written?0:1) : null;
   let left,right,foot,where;
   if(stage>=2 || mode!==0)$("stepCaption").textContent=["","","", "", "", "", "Misma característica","Valor × peso","Probabilidad"][s.k] || (mode===1?"Valor de la casilla":"Cuatro entradas");
   if(stage<2){
     row=Math.floor(frame/s.side);column=frame%s.side;
     const box=mode===0?[column-1,row-1,3,3]:mode===1?[column,row,1,1]:[2*column,2*row,2,2];
-    field("scanInput",s.a,box,cyan);field("scanOutput",s.z,written?[column,row,1,1]:null,gold,written?frame:frame-1);
+    field("scanInput",s.a,box,cyan);field("scanOutput",s.z,written?[column,row,1,1]:null,gold,until);
+    paintBank(until===null?s.count-1:until);
     left=s.b.size+" × "+s.b.size+(stage===0 && mode===0?" · gris":" · 1 mapa");right=s.side+" × "+s.side+" · filtro "+(channel+1);
     where="Fila "+row+" · col. "+column;
-    if(mode===0){
+    if(sweeping){
+      const name=["Convolución","Activación","Reducción"][mode];
+      $("stepCaption").textContent=name;
+      cells([["3 × 3","máx(0, x)","2 × 2"][mode]],1);
+      foot=["El filtro aplica los mismos pesos","Se conservan los valores positivos","Una salida por cada cuatro entradas"][mode];
+    }else if(mode===0){
       const start=(channel*s.cin+s.chIn)*9, kernel=weights["conv"+(stage+1)+".weight"];
       const choice=$("kernelView").value;
       const view=choice==="guided"?({entrada:"patch",pesos:"weights",productos:"products",envio:"products",salida:"products"}[phase]||"weights"):choice;
@@ -585,7 +628,7 @@ function showFrame(pos){
     const f=Math.floor(frame/49),pos=frame%49;
     if(!s.flatMaps[f])s.flatMaps[f]=raster(mapSlice(state.flat,7,f),7,7,false,s.extent);
     field("scanInput",s.flatMaps[f],[pos%7,Math.floor(pos/7),1,1],cyan);
-    field("scanOutput",s.z,written?[pos,f,1,1]:null,gold,written?frame:frame-1);cells([fmt(state.flat[frame])],1);
+    field("scanOutput",s.z,written?[pos,f,1,1]:null,gold,until);cells([sweeping?s.depth+" × 49":fmt(state.flat[frame])],1);
     left="Filtro "+(f+1)+" de "+s.depth;right=s.count+" valores";foot="Vector["+frame+"]";where="Índice "+frame;
     $("flatIndex").value=frame;flatDetail();
   }else if(s.k===7){
@@ -593,13 +636,14 @@ function showFrame(pos){
     field("scanInput",s.a,[frame%49,Math.floor(frame/49),1,1],cyan);
     scoreChart("scanOutput",scores,s.scale,true,cls);
     const feature=state.flat[frame],weight=weights["fc.weight"][cls*n+frame];
-    cells([fmt(feature,2)+" × "+fmt(weight,2)],1);foot=data.clases[cls]+" · suma "+fmt(scores[cls],2);
+    cells([sweeping?"Σ valor × peso":fmt(feature,2)+" × "+fmt(weight,2)],1);foot=data.clases[cls]+" · suma "+fmt(scores[cls],2);
     left="Índice "+frame;right=frame===n-1?"Logits finales":"Logits parciales";where=(frame+1)+" de "+n;
   }else{
-    scoreChart("scanInput",state.logits,s.scale,true,frame);scoreChart("scanOutput",state.probs,1,false,frame);
-    cells([percent(state.probs[frame])],1);foot=data.clases[frame];
+    scoreChart("scanInput",state.logits,s.scale,true,frame);scoreChart("scanOutput",state.probs,1,false,frame,until===null?state.probs.length:until+1);
+    cells([sweeping?"Softmax":percent(state.probs[frame])],1);foot=data.clases[frame];
     left="Escala de logits";right="Escala de 0 a 100 %";where=data.clases[frame];
   }
+  if(!film)$("filmStatus").textContent=finishedFilm?"Recorrido completo · "+data.clases[winner(state)]+" · "+percent(state.probs[winner(state)]):"Vista de la operación completa";
   $("inputSize").textContent=left;$("resultSize").textContent=right;$("opFoot").textContent=foot;$("positionText").textContent=where;
 }
 function selectOperation(k){
@@ -611,45 +655,65 @@ function selectOperation(k){
   render();
 }
 function updatePlay(){
-  $("play").textContent=playing?"Ⅱ Pausar":"▶ Animar la red";
+  $("play").textContent=playing?"Ⅱ Pausar":film?"▶ Continuar":finishedFilm?"↻ Repetir recorrido":scope && scope.k>0?"▶ Animar desde aquí":"▶ Animar la red";
   $("play").setAttribute("aria-pressed",String(playing));
 }
 function clearMotion(){
   const layer=$("motionLayer");layer.getContext("2d").clearRect(0,0,layer.width,layer.height);
 }
 function pauseFilm(keep=false){
-  if(!keep)finishedFilm=false;
-  cancelAnimationFrame(raf);playing=false;updatePlay();
+  if(!keep){finishedFilm=false;for(const btn of $("route").children)btn.removeAttribute("data-done");}
+  cancelAnimationFrame(raf);playing=false;
   if(!keep){film=null;phase="quieta";delete $("scene").dataset.phase;clearMotion();}
+  else if(film && phase==="barrido"){showFrame(frame);writeStatus();}
+  updatePlay();
 }
-function spatialFrames(start,columns,count){
-  const n=Math.min(3,columns), direction=start%columns<=columns-n?1:-1;
-  return Array.from({length:n},(_,i)=>Math.max(0,Math.min(count-1,start+direction*i)));
-}
-function buildFilm(){
-  const k=scope.k, end=scope.count-1;
-  let frames;
-  if(k<=6)frames=spatialFrames(frame,k===6?7:scope.side,scope.count);
-  else if(k===7){
-    const start=frame===end?0:frame;
-    frames=[...new Set([start,Math.round(start+(end-start)/3),Math.round(start+2*(end-start)/3),end])];
-  }else{
-    const sorted=state.probs.map((_,i)=>i).sort((a,b)=>state.probs[b]-state.probs[a]);
-    frames=[...new Set([frame===scope.top?sorted[2]:frame,sorted[1],scope.top])];
+// Se dibuja el prefijo completo de cada tensor en cada refresco. El reloj controla el ritmo, no la cobertura.
+const sweepTimes=[2150,1400,1550,1950,1300,1350,1650,1900,1750];
+const exampleTimes=[1450,850,950,1250,650,850,700,850,650];
+const handoffTime=420;
+function examplePosition(s){
+  if(s.k===8)return winner(state);
+  const start=Math.floor(s.count*.20),end=Math.ceil(s.count*.80);
+  let best=start,score=-Infinity;
+  for(let i=start;i<end;i++){
+    let value;
+    if(s.k===6)value=state.flat[i];
+    else if(s.k===7)value=Math.abs(state.flat[i]*weights["fc.weight"][s.top*s.count+i]);
+    else if(mode===1)value=-s.inputs[i];
+    else if(mode===2){
+      const group=poolBlock(s.b.relu,s.b.size,channel,Math.floor(i/s.side),i%s.side);
+      value=Math.max(...group)-Math.min(...group);
+    }else value=Math.abs(s.outputs[i]);
+    if(value>score){score=value;best=i;}
   }
-  return {frames,elapsed:0};
+  return best;
+}
+function beginOperation(){
+  film={elapsed:0,example:examplePosition(scope)};
+  phase="barrido";$("scene").dataset.phase=phase;
+  showFrame(0);writeStatus();
+}
+function writeStatus(){
+  const k=scope.k;
+  if(phase==="listo"){
+    const result=stage<2?scope.b.cout+" mapas de "+scope.side+" × "+scope.side:k===6?scope.count+" valores ordenados":k===7?"10 logits finales":"10 probabilidades";
+    $("filmStatus").textContent=result+(k<8?" → "+operations[k+1][0]:" · "+data.clases[winner(state)]);
+  }else if(phase!=="barrido"){
+    $("filmStatus").textContent=k<6?"Cálculo de una casilla del mapa":k===6?"Un valor del mapa pasa al vector":k===7?"Aporte de una característica a la puntuación":"Probabilidad de "+data.clases[frame];
+  }else{
+    const unit=k<6?"posiciones por mapa":k===6?"valores ordenados":k===7?"características acumuladas":"clases mostradas";
+    $("filmStatus").textContent=(frame+1)+" / "+scope.count+" "+unit;
+  }
 }
 function nextOperation(){
-  const previous=scope.k,previousFrame=frame;
-  if(previous===8){pauseFilm();finishedFilm=true;showFrame(scope.top);return;}
-  const oldSide=scope.side,oldChannel=channel;
-  phase="quieta";selectOperation(previous+1);
-  let start=frame;
-  if(previous===0 || previous===2 || previous===3)start=previousFrame;
-  if(previous===1 || previous===4)start=Math.floor(Math.floor(previousFrame/oldSide)/2)*scope.side+Math.floor(previousFrame%oldSide/2);
-  if(previous===5)start=oldChannel*49+previousFrame;
-  if(previous===6)start=0;
-  showFrame(start);film=buildFilm();
+  $("route").children[scope.k].setAttribute("data-done","");
+  if(scope.k===8){
+    playing=false;finishedFilm=true;film=null;phase="quieta";
+    delete $("scene").dataset.phase;clearMotion();showFrame(scope.top);updatePlay();return;
+  }
+  const next=scope.k+1;
+  phase="quieta";clearMotion();selectOperation(next);beginOperation();
 }
 function sampleGeometry(){
   const s=scope;
@@ -675,9 +739,9 @@ function drawTransfer(progress){
   if(canvas.width!==w || canvas.height!==h){canvas.width=w;canvas.height=h;}
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,scene.width,scene.height);
   if(reducedMotion.matches)return;
-  const incoming=progress<.34;
+  const incoming=progress<.26;
   if(!incoming && (progress<.70 || progress>.88))return;
-  const t=Math.max(0,Math.min(1,incoming?progress/.34:(progress-.70)/.18));
+  const t=Math.max(0,Math.min(1,incoming?progress/.26:(progress-.70)/.18));
   const ease=t*t*(3-2*t),g=sampleGeometry();
   const src=$("scanInput").getBoundingClientRect(),dest=$("scanOutput").getBoundingClientRect(),matrix=$("opValues").getBoundingClientRect();
   const from=g.from || [(g.box[0]+g.box[2]/2)/g.layer.width,(g.box[1]+g.box[3]/2)/g.layer.height];
@@ -704,20 +768,34 @@ function drawTransfer(progress){
 }
 function advance(now){
   if(!playing)return;
-  const duration=2600;
   film.elapsed+=Math.max(0,now-lastTime)*Number($("speed").value);lastTime=now;
-  if(film.elapsed>=film.frames.length*duration+450){
-    nextOperation();if(!playing)return;
+  const k=scope.k, sweep=sweepTimes[k],exampleTime=exampleTimes[k],last=scope.count-1;
+  const exampleStart=sweep*film.example/last,afterExample=exampleStart+exampleTime;
+  let pos, nextPhase, transfer=null;
+  if(film.elapsed>=sweep+exampleTime){
+    // Conservar una imagen completa al menos un refresco, incluso si el navegador se retrasó.
+    if(phase==="listo" && film.elapsed>=sweep+exampleTime+handoffTime){
+      nextOperation();if(playing)raf=requestAnimationFrame(advance);return;
+    }
+    pos=last;nextPhase="listo";
+  }else if(film.elapsed>=exampleStart && film.elapsed<afterExample){
+    pos=film.example;transfer=(film.elapsed-exampleStart)/exampleTime;
+    nextPhase=transfer<.26?"entrada":transfer<.50?"pesos":transfer<.70?"productos":transfer<.88?"envio":"salida";
+  }else{
+    const scanned=film.elapsed<exampleStart?film.elapsed:film.elapsed-exampleTime;
+    pos=Math.min(last,Math.floor(last*scanned/sweep));nextPhase="barrido";
+    if(reducedMotion.matches && k!==8){
+      const group=k<6?scope.side:k===6?49:64;
+      const grouped=Math.floor(pos/group)*group;
+      pos=scanned>=exampleStart?Math.max(film.example,grouped):grouped;
+    }
   }
-  const tick=Math.min(film.frames.length-1,Math.floor(film.elapsed/duration));
-  const progress=Math.max(0,Math.min(1,(film.elapsed-tick*duration)/duration));
-  const nextPhase=progress<.34?"entrada":progress<.52?"pesos":progress<.70?"productos":progress<.88?"envio":"salida";
-  const pos=film.frames[tick];
-  if(nextPhase!==phase || pos!==frame){
-    phase=nextPhase;$("scene").dataset.phase=phase;showFrame(pos);
-    if(stage<2 && document.querySelector(".detail").open)showPixel();
+  if(pos!==frame || nextPhase!==phase){
+    phase=nextPhase;$("scene").dataset.phase=phase;showFrame(pos);writeStatus();
+    if(stage<2 && document.querySelector(".detail").open && nextPhase!=="barrido")showPixel();
   }
-  drawTransfer(progress);raf=requestAnimationFrame(advance);
+  if(transfer!==null)drawTransfer(transfer);else clearMotion();
+  raf=requestAnimationFrame(advance);
 }
 function bindFilm(){
   operations.forEach(([short,title],i)=>{
@@ -727,9 +805,8 @@ function bindFilm(){
   });
   $("play").onclick=()=>{
     if(playing){pauseFilm(true);if(stage<2)showPixel();return;}
-    if(finishedFilm){selectOperation(0);finishedFilm=false;}
-    if(!film)film=buildFilm();
-    playing=true;updatePlay();lastTime=performance.now();raf=requestAnimationFrame(advance);
+    if(finishedFilm){pauseFilm();selectOperation(0);}
+    playing=true;if(!film)beginOperation();updatePlay();lastTime=performance.now();raf=requestAnimationFrame(advance);
   };
   $("position").oninput=()=>{pauseFilm();finishedFilm=false;showFrame(Number($("position").value));if(stage<2)showPixel();};
   $("resetFilm").onclick=()=>{pauseFilm();selectOperation(0);};

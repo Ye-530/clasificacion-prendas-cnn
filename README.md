@@ -6,11 +6,13 @@ Proyecto final de Deep Learning de la UMSS. Una red convolucional entrenada con 
 
 ## Probar la demo
 
-Abre `demo/Explorador_CNN.html` desde la carpeta extraída. Pulsa **Animar la red** para seguir un parche desde la imagen hasta el cálculo y después ver cómo se escribe la respuesta en el mapa. Puedes pausar en cualquier instante o elegir una de las nueve operaciones desde las miniaturas. El deslizador permite inspeccionar cualquier posición.
+Abre `demo/Explorador_CNN.html` desde la carpeta extraída. Pulsa **Animar la red** para recorrer las nueve operaciones en unos 27 segundos a 1×. La animación llena todos los mapas de cada capa, se detiene brevemente en un cálculo real y muestra qué recibe la siguiente operación. La tira de miniaturas muestra los 16 o 32 mapas en paralelo. Al final aparecen las diez probabilidades y la clase ganadora.
+
+**Pausar** permite leer los números del instante elegido. El deslizador sirve para explorar otra posición. Al elegir una miniatura, **Animar desde aquí** inicia esa capa por su primera posición. **Al inicio** vuelve a Conv2d 1 y **Repetir recorrido** reproduce de nuevo la inferencia completa.
 
 El panel lateral permite elegir una prenda, revelar la etiqueta o tapar una región. **Inspeccionar una capa** abre la galería de filtros y los cálculos detallados debajo del recorrido. El explorador se puede usar sin conexión y sin instalar Python.
 
-La entrega preparada para llevar a clase está disponible como `Entrega_Final_Prendas.zip`. [Descargar el ZIP de la entrega](https://github.com/Ye-530/clasificacion-prendas-cnn/releases/latest/download/Entrega_Final_Prendas.zip)
+La entrega preparada para llevar a clase está disponible como `Entrega_Final_Prendas.zip`. [Descargar el ZIP de la entrega](https://github.com/Ye-530/clasificacion-prendas-cnn/releases/latest/download/Entrega_Final_Prendas.zip) · [Video del recorrido completo con la prenda 4](https://github.com/Ye-530/clasificacion-prendas-cnn/releases/download/v1.8/Recorrido_CNN.mp4)
 
 Para la exposición, compara los casos **4** y **40**. Ambos tienen la etiqueta real *Camisa* y la red les asigna categorías distintas. [Guía de exposición](Guia_de_exposicion.pdf)
 

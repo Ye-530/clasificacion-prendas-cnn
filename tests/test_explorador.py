@@ -56,34 +56,48 @@ class ExploradorDePrendas(unittest.TestCase):
         p = self.page
         p.clock.install()
         p.locator("#play").click()
-        p.clock.run_for(350)
-        expect(p.locator("#stepCaption")).to_have_text("Píxeles ÷ 255")
+        p.clock.run_for(320)
+        expect(p.locator("#filmStatus")).to_contain_text("784 posiciones por mapa")
         p.locator("#play").click()
-        imagen = p.locator("#motionLayer").evaluate("c => c.toDataURL()")
         pos = p.locator("#position").input_value()
-        p.clock.run_for(2200)
-        self.assertEqual(imagen, p.locator("#motionLayer").evaluate("c => c.toDataURL()"))
+        salida = p.locator("#scanOutput").evaluate("c => c.toDataURL()")
+        p.clock.run_for(2000)
         expect(p.locator("#position")).to_have_value(pos)
+        self.assertEqual(salida, p.locator("#scanOutput").evaluate("c => c.toDataURL()"))
         p.locator("#play").click()
-        p.clock.run_for(810)
-        expect(p.locator("#stepCaption")).to_have_text("Pesos del filtro")
-        p.clock.run_for(550)
+        p.clock.run_for(400)
+        expect(p.locator("#stepCaption")).to_have_text("Píxeles ÷ 255")
+        p.clock.run_for(770)
         expect(p.locator("#stepCaption")).to_have_text("Productos")
         expect(p.locator("#opFoot")).to_contain_text("sesgo")
-        p.clock.run_for(1150)
-        self.assertNotEqual(pos, p.locator("#position").input_value())
+        p.clock.run_for(2200)
+        expect(p.locator("#position")).to_have_value("783")
+        expect(p.locator("#filmStatus")).to_contain_text("16 mapas de 28 × 28")
 
-    def test_terminar_el_recorrido_y_repetir(self):
+    def test_las_nueve_salidas_se_completan_antes_de_avanzar(self):
         p = self.page
         p.clock.install()
-        p.locator("#speed").select_option("2")
         p.locator("#play").click()
-        p.clock.run_for(45000)
-        expect(p.locator("#operationCount")).to_contain_text("Softmax · Operación 9 de 9")
-        expect(p.locator("#play")).to_have_attribute("aria-pressed", "false")
-        expect(p.locator("#opFoot")).to_have_text("Camisa")
+        # Incluye el tiempo necesario para leer el ejemplo y la salida completa en cada capa.
+        limites = [783, 783, 195, 195, 195, 48, 1567, 1567, 9]
+        completadas = {}
+        anterior = {}
+        for _ in range(125):
+            p.clock.run_for(250)
+            k, fase, pos, activo = p.evaluate("[scope.k, phase, frame, playing]")
+            if not activo:
+                break
+            self.assertGreaterEqual(pos, anterior.get(k, 0))
+            anterior[k] = pos
+            if fase == "listo":
+                completadas[k] = pos
+        self.assertEqual(completadas, dict(enumerate(limites)))
+        expect(p.locator("#route [data-done]")).to_have_count(9)
+        expect(p.locator("#filmStatus")).to_have_text("Recorrido completo · Camisa · 65,8 %")
+        expect(p.locator("#play")).to_have_text("↻ Repetir recorrido")
         p.locator("#play").click()
         expect(p.locator("#operationCount")).to_contain_text("Conv2d 1")
+        expect(p.locator("#route [data-done]")).to_have_count(0)
 
     def test_filtro_posicion_y_teclado(self):
         p = self.page
