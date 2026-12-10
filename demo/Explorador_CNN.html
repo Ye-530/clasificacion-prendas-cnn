@@ -50,78 +50,81 @@ nav{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:15px;border:1
   .route button,.presenting .route button{flex:0 0 59px;font-size:12px;min-height:45px}
   .presenting .scene figcaption{font-size:13px}.scene figcaption{gap:4px}.scene figure figcaption::before{width:7px;height:7px}
 }
-/* La vista general usa los tensores de la prenda actual como ilustraciones. */
-.wrap{max-width:1420px}.atlasOpen{background:#f8f8f3;color:#242635}
-.atlasOpen header{color:#3b394d;border-color:#cdcbd2}
-.atlasOpen .headline h1{font:700 clamp(35px,5.4vw,76px)/1.02 var(--sans);letter-spacing:-.04em;margin:18px 0 5px}
-.atlasOpen .lead{font-size:clamp(15px,1.2vw,18px);margin-bottom:16px;color:#4d4c5d}
-.viewSwitch{display:flex;gap:3px;align-items:center;flex-wrap:wrap;margin:0 0 18px}
-.viewSwitch button{border:1px solid #bcbac4;color:#373549;background:#fff;padding:.48rem 1rem;border-radius:24px;font-weight:600}
-.viewSwitch button[aria-pressed=true]{background:#373249;color:white;border-color:#373249}
+/* Recorrido principal: una operación por escena. La lupa mantiene los controles de cálculo. */
+body.atlasOpen{background:#fbfbf8;color:#1e302d}
+.atlasOpen .wrap{max-width:1150px;padding-inline:clamp(16px,4vw,56px)}
+.topline{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 20px;padding:18px 0;border-bottom:1px solid #d8dfda}
+.topline h1,.presenting .topline h1{font:650 clamp(21px,2.5vw,32px)/1.1 var(--sans);letter-spacing:-.035em;margin:0}
+.toptools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.toptools button,.toptools summary,#extra summary,.plainAction{font-size:14px;color:#2d5147;font-weight:600}
+.toptools #present,.toptools #overviewBtn,.plainAction{border:0;background:transparent;padding:8px 2px}
+.toptools #present[aria-pressed=true]{color:#1a5946;text-decoration:underline;background:transparent}
+summary{cursor:pointer}.toptools summary:focus-visible,#extra summary:focus-visible,.detail>summary:focus-visible{outline:3px solid #b56626;outline-offset:4px}
 .atlasOpen .layout{display:block}.atlasOpen .bench,.atlasOpen .left,.atlasOpen .detail{display:none}
-.atlas{color:#262336}.atlasIntro{display:flex;align-items:center;gap:14px;justify-content:space-between;margin-bottom:18px}
-.atlasIntro h2{font-size:clamp(19px,2vw,28px)}
-.atlas .filmButton{border:1px solid #372e52;border-radius:5px;background:#413454;color:#fff;font-weight:650;min-height:40px}
-.atlas .filmButton:hover{background:#574468;color:white}
-.atlasBoard{display:grid;grid-template-columns:minmax(0,3.3fr) minmax(200px,1fr);border:1px solid #cbc7d5;background:#f0edf3;border-radius:12px;overflow:hidden}
-.flow{min-width:0;padding:clamp(14px,2vw,27px);background-image:radial-gradient(#cdc7d4 .8px,transparent .8px);background-size:14px 14px}
-.stations{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;gap:8px}
-.station{position:relative;min-width:0;border:0;background:transparent;padding:2px 0 10px;border-radius:5px;text-align:left;color:#342e45}
-.station:hover:not(:disabled),.station[aria-pressed=true]{background:#ffffff85}
-.station canvas{width:100%;height:auto;image-rendering:auto}.station strong,.station small{display:block;text-align:center}
-.station strong{font-size:clamp(14px,1.15vw,19px);line-height:1.25}.station small{font-size:12px;color:#555167;margin-top:2px}
-.station:not(:last-child)::after{content:"";position:absolute;width:13px;height:7px;background:#706881;right:-11px;top:41%;clip-path:polygon(0 39%,66% 39%,66% 0,100% 50%,66% 100%,66% 61%,0 61%);z-index:1}
-.station[aria-pressed=true] strong{text-decoration:underline;text-decoration-color:#865b9a;text-decoration-thickness:3px;text-underline-offset:4px}
-.flowText{border-top:1px solid #c7c0cf;margin-top:16px;padding:15px 0 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 14px;align-items:center}
-.flowText h3{font-size:18px}.flowText p{font-size:15px;line-height:1.45;color:#484155;max-width:68ch;grid-column:1}
-.flowText button{grid-column:2;grid-row:1/3;background:#fff;border-color:#8a809a;font-weight:600;font-size:14px}
-.verdict{background:#352c48;color:#fff;padding:clamp(16px,2vw,26px);align-self:stretch;display:flex;flex-direction:column;justify-content:center}
-.verdict h3{font-size:15px;font-weight:550;color:#e4d8ec}.verdict output.predicted{font-size:clamp(25px,2.4vw,38px);line-height:1.15;font-weight:650;letter-spacing:-.03em;overflow-wrap:anywhere;margin:6px 0 12px}
-.rankLine{display:grid;grid-template-columns:1fr auto;align-items:end;font:14px/1.25 var(--sans);gap:3px 8px;margin:7px 0}
-.rankLine>span:last-of-type{font-variant-numeric:tabular-nums}.rankLine i{grid-column:1/-1;height:5px;background:#574968}.rankLine b{display:block;background:#beaacc;height:100%}.rankLine:first-child b{background:#ffbe7b}
-.verdict button{background:transparent;color:#fff;border:1px solid #a39aad;align-self:flex-start;margin-top:12px;padding:4px 10px;font-size:13px}.verdict button:hover:not(:disabled){background:#594965;color:white}
-#atlasActual{margin-top:6px;color:#fae2bf;font-size:14px}
-.specimens{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:18px}.specimens h3{font-size:16px}
-.sampleShelf{display:flex;flex-wrap:wrap;gap:6px}
-.sampleShelf button{display:flex;align-items:center;gap:5px;background:#fff;color:#313043;padding:4px 6px 4px 4px;border-color:#cdc8d0;border-radius:5px;font:13px var(--mono)}
-.sampleShelf button[aria-pressed=true]{color:#372a4e;border:2px solid #69577e;padding:3px 5px 3px 3px;background:#f2ebf5}
-.sampleShelf canvas{width:36px;height:36px;background:#171620;border-radius:3px}
-.experimentBar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid #d4cfd5}
-#quickMask{min-height:38px;border-color:#805c6e;color:#553448;background:#fff}
-#quickMask[aria-pressed=true]{background:#553448;color:#fff}
-#impact{font-size:15px;color:#494052}
-.presenting.atlasOpen .headline h1{margin:0;font-size:clamp(26px,3vw,42px)}.presenting.atlasOpen .atlasBoard{min-height:52vh}
-@media(max-width:850px){.atlasBoard{grid-template-columns:minmax(0,2.7fr) minmax(150px,1fr)}.flowText{display:block}.flowText button{margin-top:7px}.flow{padding:13px}.viewSwitch{margin:10px 0}.stations{gap:4px}.station small{font-size:11px}.station:not(:last-child)::after{width:9px;right:-7px}}
-@media(max-width:650px){.atlasBoard{grid-template-columns:minmax(0,1fr)}.stations{grid-template-columns:repeat(2,minmax(0,1fr))}.station:nth-child(2)::after{display:none}.station canvas{max-height:112px}.flowText p,.rankLine{font-size:14px}.verdict{padding:15px}.verdict output.predicted{margin-bottom:4px}.atlasIntro{margin-bottom:10px}.specimens{gap:6px}.atlasOpen .headline h1{font-size:clamp(28px,7.5vw,40px)}}
-@media(prefers-reduced-motion:no-preference){.station canvas{transition:transform .18s}.station:hover canvas{transform:translateY(-3px)}}
-.atlasIntro{flex-wrap:wrap;justify-content:flex-start;gap:10px 18px}.atlasIntro .filmButton{margin-left:auto}
-.verdictActions{display:flex;gap:5px 8px;flex-wrap:wrap}.verdictActions button{margin-top:7px}
-.verdict.selectedStop{outline:4px solid #ffbe7b;outline-offset:-4px}
-.mapFilter{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px;color:#453b55;font-size:14px}
-.mapFilter input{width:min(180px,45vw);height:22px;accent-color:#5c456e;padding:0}
-.flowText p{max-width:74ch}.flowText{min-height:72px}
-@media(max-width:650px){.atlasIntro .sampleShelf{order:3;flex-basis:100%}.atlasIntro .filmButton{font-size:14px}
-.atlasIntro h2{font-size:19px}.sampleShelf button{font-size:11px}.sampleShelf canvas{width:27px;height:27px}}
+body:not(.atlasOpen) .layout{margin-top:18px}body:not(.atlasOpen) #samplePicker{display:none}
+#samplePicker{position:relative}#samplePicker summary{padding:8px 2px}
+.pickerPanel{position:absolute;right:0;top:100%;width:min(300px,calc(100vw - 34px));padding:14px;background:white;border:1px solid #c8d5cd;border-radius:8px;box-shadow:0 8px 24px #283b3214;z-index:5}
+.sampleShelf{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.sampleShelf button{display:flex;align-items:center;gap:4px;background:#fff;font-size:12px;padding:3px}
+.sampleShelf canvas{width:32px;height:32px}.sampleShelf button[aria-pressed=true]{outline:2px solid #27735d;outline-offset:-2px}
+#atlasSampleForm{margin-top:12px;font-size:13px}#atlasId{width:6em}
+.screening{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:clamp(20px,4vw,56px);padding:clamp(25px,6vh,68px) 0}
+.screenArt{margin:0;display:grid;place-items:center;background:#eaf0eb;min-width:0;aspect-ratio:1.45;border-radius:9px;overflow:hidden}
+#filmCanvas{width:100%;height:auto;image-rendering:auto}.screenCopy{min-width:0}
+#sceneCount{font:500 13px/1.5 var(--mono);color:#4a665d;font-variant-numeric:tabular-nums}
+#stopTitle{font:630 clamp(30px,3.8vw,51px)/1.04 var(--sans);letter-spacing:-.035em;margin:8px 0 12px;text-wrap:balance}
+#stopNote{font-size:clamp(15px,1.35vw,19px);line-height:1.5;color:#435952;max-width:43ch}
+#tour{display:inline-flex;align-items:center;gap:10px;margin-top:20px;padding:10px 19px;border:0;border-radius:24px;background:#145844;color:white;font-weight:650;min-height:43px}
+#tour:hover{background:#0e4736}#tour::before{content:"";width:11px;height:13px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
+#tour[aria-pressed=true]::before{clip-path:polygon(0 0,35% 0,35% 100%,0 100%,0 0,65% 0,100% 0,100% 100%,65% 100%,65% 0)}
+.stations{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.station{position:relative;min-width:0;padding:10px 2px;border:0;border-top:3px solid #cfdad3;border-radius:0;background:transparent;text-align:left;color:#4b6056;font-size:14px}
+.station[aria-pressed=true]{color:#124c39;border-color:#186149;font-weight:700}
+.station:hover:not(:disabled){background:#edf2ed;border-color:#5b8876}
+.reading{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:15px 0 12px;color:#506159}
+.reading strong{font-size:19px;color:#183f32}.reading small{font-size:15px;font-variant-numeric:tabular-nums}
+#extra{border-top:1px solid #d6ded7;padding-top:6px}#extra>summary{padding:9px 0;width:fit-content}
+.extrasBody{padding:10px 0 15px;display:grid;grid-template-columns:1fr 1fr;gap:14px 32px;align-items:start;font-size:14px}
+.extraRow{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}.extraRow p{width:100%;color:#435952;margin:0}
+.extraRow button,#openStop{font-size:14px}.mapFilter{margin-top:10px;display:flex;gap:7px;align-items:center;flex-wrap:wrap;font-size:14px}.mapFilter input{width:120px;accent-color:#186149}
+#rankings{width:77%;color:#1d3c30}.rankLine{margin:12px 0;display:grid;grid-template-columns:1fr auto;gap:3px 8px;font-size:clamp(14px,1.5vw,19px);font-variant-numeric:tabular-nums}
+.rankLine i{grid-column:1/-1;height:7px;background:#cbd8d0}.rankLine b{display:block;height:100%;background:#739785;transform-origin:left}.rankLine:first-child b{background:#155741}
+.detail>summary{font-size:18px;font-weight:650;cursor:pointer}.detail[open]>summary{margin-bottom:14px}
+.atlasOpen .credits{font-size:12px;color:#58675e;background:transparent}.presenting.atlasOpen .wrap{max-width:1360px}
+.presenting.atlasOpen .screening{min-height:48vh}.presenting.atlasOpen #stopNote{font-size:clamp(16px,1.6vw,22px)}
+@media(max-width:720px){.topline{padding:12px 0}.toptools{gap:8px}.screening{gap:15px;padding:23px 0 14px;grid-template-columns:1fr}.screenArt{width:100%;max-height:29vh;aspect-ratio:auto}.screenArt canvas{width:min(100%,44vh)}.screenArt #rankings{height:clamp(150px,22vh,230px);display:grid;align-content:center}.rankLine{margin:4px 0}
+#stopTitle{font-size:clamp(25px,5.8vw,34px);margin:3px 0 6px}#tour{margin-top:12px}.station{font-size:12px}.extrasBody{grid-template-columns:1fr}.reading{margin:10px 0}.pickerPanel{right:auto;left:0}}
+@media(max-width:390px){.toptools{width:100%;justify-content:space-between}.station{font-size:11px}}
+@media(max-width:720px){
+  .topline{position:relative}.toptools #samplePicker{position:static}.topline .pickerPanel{left:0;right:auto}
+  .screenArt{height:min(62vw,30vh);max-height:none}.screenArt #filmCanvas{height:100%;width:100%;min-height:0;object-fit:contain}
+  .station{min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}}
 </style>
 </head><body class="atlasOpen"><main class="wrap">
-<header><strong>Laboratorio de Deep Learning</strong><span>Fashion-MNIST · UMSS</span></header>
-<div class="headline"><h1 id="pageTitle">De píxeles a prendas</h1><button type="button" id="present" aria-pressed="false" hidden>Modo exposición</button></div>
-<p class="lead" id="pageLead">Elige una prenda y sigue cómo sus 784 píxeles se convierten en una predicción.</p>
-<div class="viewSwitch" id="viewSwitch" role="group" aria-label="Vista del explorador" hidden><button type="button" id="overviewBtn" aria-pressed="true">Mapa de la red</button><button type="button" id="lensBtn" aria-pressed="false">Lupa de capas</button></div>
+<div class="topline"><h1 id="pageTitle">De píxeles a prendas</h1><div class="toptools">
+<button type="button" id="overviewBtn" hidden>Volver al recorrido</button>
+<details id="samplePicker" hidden><summary id="sampleHeading">Cambiar prenda</summary><div class="pickerPanel"><div class="sampleShelf" id="sampleShelf" role="group" aria-label="Prendas de ejemplo"></div>
+<form id="atlasSampleForm"><label for="atlasId">Índice de prueba (0–9999)</label><div><input id="atlasId" type="number" required min="0" max="9999" step="1" value="4"> <button type="submit">Mostrar</button></div></form></div></details>
+<button type="button" id="present" aria-pressed="false" hidden>Modo exposición</button></div></div>
 <p id="loading" role="status">Cargando las imágenes y los pesos del modelo…</p>
 <p id="recovery" hidden><a href="./Explorador_CNN.html">Abrir la demo con los datos incluidos</a>. Si el archivo está incompleto, vuelve a extraer la carpeta <code>demo</code> del ZIP.</p>
 <noscript>La interacción necesita JavaScript. Abre el archivo <code>demo/Explorador_CNN.html</code> en tu navegador.</noscript>
 <div id="app" class="layout" hidden>
-<section class="atlas" id="atlas" aria-label="Mapa interactivo de la CNN">
-<div class="atlasIntro"><h2 id="sampleHeading">Prenda de prueba</h2><div class="sampleShelf" id="sampleShelf" role="group" aria-label="Probar otra prenda"></div><button id="tour" class="filmButton" aria-pressed="false">Reproducir recorrido</button></div>
-<div class="atlasBoard"><div class="flow"><div class="stations" id="stations" role="group" aria-label="Etapas de la predicción"></div>
-<div class="flowText"><h3 id="stopTitle"></h3><p id="stopNote"></p><button id="openStop">Ver el cálculo</button></div>
-<div class="mapFilter" id="mapFilter" hidden><label for="frontFilter">Filtro en primer plano</label><input id="frontFilter" type="range" min="1" max="16" value="1"><output id="frontValue" for="frontFilter"></output></div></div>
-<section class="verdict" aria-label="Resultado del modelo"><h3>La CNN predice</h3><output id="atlasGuess" class="predicted"></output><div id="rankings" aria-label="Las tres categorías más probables"></div>
-<div class="verdictActions"><button type="button" id="atlasReveal" aria-expanded="false" aria-controls="atlasActual">Revelar etiqueta real</button><button type="button" id="allScores">Ver las 10 clases</button></div><span id="atlasActual" hidden></span></section></div>
-<div class="experimentBar"><button type="button" id="quickMask" aria-pressed="false">Tapar el centro</button><span id="impact">Oculta 7 × 7 píxeles y compara la respuesta de la red.</span>
-<form id="atlasSampleForm"><label for="atlasId">Otra imagen</label> <input id="atlasId" type="number" required min="0" max="9999" step="1" value="4" style="width:6em"><button type="submit">Mostrar</button></form></div>
-</section>
+<section class="atlas" id="atlas" aria-label="Recorrido de una prenda por la CNN">
+<div class="screening"><figure class="screenArt" id="screenArt">
+<canvas id="filmCanvas" width="640" height="416" role="img" aria-label="Imagen y transformación de la etapa"></canvas>
+<div id="rankings" aria-label="Las tres categorías más probables" hidden></div></figure>
+<div class="screenCopy"><span id="sceneCount" aria-live="polite" aria-atomic="true"></span><h2 id="stopTitle"></h2><p id="stopNote"></p>
+<button id="tour" type="button" aria-pressed="false">Ver recorrido</button></div></div>
+<div class="stations" id="stations" role="group" aria-label="Ir a una etapa"></div>
+<div class="reading"><span>Predicción</span><strong id="atlasGuess"></strong><small id="atlasPct"></small></div>
+<details id="extra"><summary>Explorar detalles</summary><div class="extrasBody"><div>
+<div class="extraRow"><button id="openStop">Ver el cálculo</button><button id="allScores">Ver las 10 clases</button></div>
+<div class="mapFilter" id="mapFilter" hidden><label for="frontFilter">Filtro</label><input id="frontFilter" type="range" min="1" max="16" value="1"><output id="frontValue" for="frontFilter"></output></div></div>
+<div class="extraRow"><button id="quickMask" aria-pressed="false">Tapar el centro</button><button id="atlasReveal" aria-expanded="false" aria-controls="atlasActual">Revelar etiqueta real</button>
+<span id="atlasActual" hidden></span><p id="impact"></p></div></div></details></section>
 <section class="bench" aria-label="Animación de la red entrenada">
 <div class="benchTop"><div><p class="instrument" id="operationCount"></p><h2 id="sceneTitle">Convolución 1</h2></div>
 <button id="play" type="button" aria-pressed="false">▶ Animar la red</button></div>
@@ -148,7 +151,7 @@ nav{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:15px;border:1
 <div class="preset"><button type="button" data-sample="4">Caso 4</button><button type="button" data-sample="40">Caso 40</button><button id="random">Al azar</button></div>
 <div class="labelResult"><button id="reveal" aria-expanded="false" aria-controls="actual">Revelar etiqueta real</button><output id="actual" hidden></output></div>
 </div></aside>
-<section class="detail"><h2>Inspeccionar una capa</h2><nav aria-label="Etapas de la red" id="stages">
+<details class="detail" id="lensDetails"><summary>Inspeccionar una capa</summary><nav aria-label="Etapas de la red" id="stages">
 <button data-stage="0">Conv. 1</button><button data-stage="1">Conv. 2</button><button data-stage="2">Flatten</button><button data-stage="3">Predicción</button></nav>
 <article class="panel"><div class="between"><h2 id="title"></h2><span id="stageNum" class="steptext"></span></div><p class="expl" id="intro"></p>
 <div id="conv"><div class="modes" aria-label="Operación">
@@ -164,7 +167,7 @@ nav{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:15px;border:1
 <p id="contrib"></p></details></div></div>
 <div id="flatten" hidden><canvas id="flatCanvas" width="49" height="32" class="flatCanvas" role="img" aria-label="Activaciones ordenadas por canal, una fila por mapa de 7 por 7"></canvas><div class="ramp pos"></div><div class="scale" id="flatScale"></div><div class="readout"><label for="flatIndex"><strong>Explorar un valor del vector</strong></label><div class="formrow"><input type="range" id="flatIndex" min="0" max="1567" value="0"></div><output id="flatInfo" class="raw"></output></div></div>
 <div id="output" hidden><h3 id="guess"></h3><div id="bars"></div><div class="readout"><strong>De puntuaciones a probabilidades</strong><p id="logitInfo"></p></div></div></article>
-<div class="bottom"><button id="prev">← Anterior</button><button id="next" class="primary">Siguiente capa →</button></div></section>
+<div class="bottom"><button id="prev">← Anterior</button><button id="next" class="primary">Siguiente capa →</button></div></details>
 </div>
 <footer class="credits">Imágenes de prueba de <a href="https://github.com/zalandoresearch/fashion-mnist">Fashion-MNIST</a> · Pesos del modelo entrenado en el notebook del proyecto.</footer>
 </main>
@@ -713,7 +716,7 @@ function bindFilm(){
   }
   $("present").onclick=()=>present(!document.body.classList.contains("presenting"));
   document.addEventListener("keydown",event=>{
-    if(event.key==="Escape" && document.body.classList.contains("presenting")){
+    if(event.key==="Escape" && !$("samplePicker").open && document.body.classList.contains("presenting")){
       present(false);$("present").focus();
     }
   });
@@ -760,146 +763,171 @@ function bindFilm(){
   document.addEventListener("visibilitychange",()=>{if(document.hidden && playing)pauseFilm();});
 }
 let atlasStep=0, tourTimer=0, tourFraction=0;
-const frontFilters=[0,0], atlasRasters=[];
-const atlasNames=["Entrada","Bloque 1","Bloque 2","Flatten","Predicción"];
-const atlasOperations=[0,2,5,6,8];
+const frontFilters=[0,0], atlasOperations=[0,0,5,6,8];
+const atlasNames=["Entrada","Filtros","Reducción","Vector","Predicción"];
+const sceneTitles=["Una prenda, 784 píxeles","Un filtro recorre la prenda","De cuatro valores queda uno","De mapas a una lista","La red elige una categoría"];
+const gentleMotion=matchMedia("(prefers-reduced-motion: reduce)");
+let filmImages;
 function stopTour(){
   cancelAnimationFrame(tourTimer);tourTimer=0;
-  $("tour").textContent="Reproducir recorrido";$("tour").setAttribute("aria-pressed","false");
+  $("tour").textContent=atlasStep===4?"Volver a ver":tourFraction>0?"Continuar":"Ver recorrido";
+  $("tour").setAttribute("aria-pressed","false");
 }
 function setAtlasStep(step){
   atlasStep=step;
   const first=state.blocks[0],second=state.blocks[1];
   const notes=[
-    "Cada píxel aporta una intensidad de gris. La red recibe la imagen completa de 28 × 28.",
-    "Los "+first.cout+" filtros aprenden patrones locales. Tras ReLU y MaxPool quedan "+first.cout+" mapas de 14 × 14. La pila muestra cuatro de ellos.",
-    "Este bloque combina los mapas anteriores. Después de reducir su tamaño quedan "+second.cout+" mapas de 7 × 7. Aquí se muestran cuatro.",
-    "Los "+second.cout+" mapas se ordenan en un vector de "+state.flat.length+" valores. Aquí cada franja horizontal reúne los 49 valores de un mapa.",
-    "Linear combina las características en diez puntuaciones. Softmax calcula los porcentajes. La clase más probable es "+data.clases[winner(state)]+"."
+    "La imagen tiene 28 × 28 píxeles. La ampliación muestra cómo un pequeño trozo de la prenda se representa con distintos tonos de gris.",
+    "Un filtro aprendido combina los nueve píxeles del recuadro. Su respuesta ocupa una casilla del mapa de color. El mismo filtro se usa en toda la imagen.",
+    "El segundo bloque combina los "+first.cout+" mapas del primero. Aquí, después de ReLU, MaxPool conserva el mayor valor de cada grupo de 2 × 2. Así cada mapa pasa de 14 × 14 a 7 × 7.",
+    "Flatten coloca los "+second.cout+" mapas de 7 × 7 en una lista de "+state.flat.length+" valores. Los dos recuadros señalan el mismo valor antes y después de ordenarlo.",
+    "Linear da una puntuación a cada una de las diez clases. Softmax las convierte en probabilidades. Estas son las tres más altas para esta imagen."
   ];
-  $("stopTitle").textContent=atlasNames[step]+" · "+(step+1)+" de 5";
-  $("stopNote").textContent=notes[step];
-  $("openStop").textContent=step===4?"Ver las probabilidades":"Ver el cálculo";
+  $("sceneCount").textContent="Etapa "+(step+1)+" de 5";
+  $("stopTitle").textContent=sceneTitles[step];$("stopNote").textContent=notes[step];
+  $("filmCanvas").hidden=step===4;$("rankings").hidden=step!==4;
+  $("filmCanvas").setAttribute("aria-label",sceneTitles[step]+". "+notes[step]);
+  $("openStop").textContent=step===4?"Cómo se calcula Softmax":"Ver el cálculo";
+  $("allScores").hidden=step===4;
   const hasFilters=step===1 || step===2;
   $("mapFilter").hidden=!hasFilters;
   if(hasFilters){
-    const block=state.blocks[step-1],front=frontFilters[step-1]+1;
-    $("frontFilter").max=block.cout;$("frontFilter").value=front;
-    $("frontValue").textContent=front+" de "+block.cout;
+    $("frontFilter").max=state.blocks[step-1].cout;$("frontFilter").value=frontFilters[step-1]+1;
+    $("frontValue").textContent=(frontFilters[step-1]+1)+" de "+state.blocks[step-1].cout;
   }
   Array.from($("stations").children).forEach((btn,i)=>btn.setAttribute("aria-pressed",String(i===step)));
-  document.querySelector(".verdict").classList.toggle("selectedStop",step===4);
+  if(!tourTimer)stopTour();
+  if(step!==4)drawFilm(tourFraction || .48);
+  else if(!gentleMotion.matches)for(const bar of $("rankings").querySelectorAll("b")){
+    bar.animate([{transform:"scaleX(0)"},{transform:"scaleX(1)"}],{duration:420,easing:"ease-out"});
+  }
 }
 function syncAtlasLabel(){
-  $("atlasActual").hidden=$("actual").hidden;
-  $("atlasActual").textContent=$("actual").textContent;
+  $("atlasActual").hidden=$("actual").hidden;$("atlasActual").textContent=$("actual").textContent;
   $("atlasReveal").textContent=$("reveal").textContent;
   $("atlasReveal").setAttribute("aria-expanded",String(!$("actual").hidden));
 }
-function paintPlate(canvas,layers,flat=false,progress=1){
-  const ctx=canvas.getContext("2d"),w=canvas.width,h=canvas.height;
-  ctx.clearRect(0,0,w,h);ctx.imageSmoothingEnabled=false;
-  const width=flat?195:152,height=flat?103:148;
-  const left=(w-width-(layers.length-1)*15)/2, top=(h-height)/2+17;
-  for(let i=layers.length-1;i>=0;i--){
-    ctx.save();ctx.transform(1,-.19,0,1,left+i*15,top-i*5);
-    ctx.fillStyle="#f7f4fa";ctx.fillRect(-3,-3,width+8,height+8);
-    ctx.strokeStyle="#6b6279";ctx.lineWidth=2;ctx.strokeRect(-3,-3,width+8,height+8);
-    ctx.drawImage(layers[i],0,0,width,height);
-    if(progress<1){
-      const cols=layers[i].width,rows=layers[i].height,count=Math.floor(progress*cols*rows);
-      const row=Math.floor(count/cols),col=count%cols,dx=width/cols,dy=height/rows;
-      ctx.fillStyle="rgba(16,13,24,.77)";
-      ctx.fillRect(col*dx,row*dy,width-col*dx,dy);ctx.fillRect(0,(row+1)*dy,width,height-(row+1)*dy);
-      ctx.fillStyle="#ffbe7b";ctx.fillRect(col*dx,row*dy,dx,dy);
+function buildFilmImages(){
+  const [first,second]=state.blocks, f=frontFilters[1], extent=limit(second.relu);
+  return {
+    input:raster(source(),28,28,true),
+    filtered:raster(mapSlice(first.raw,28,frontFilters[0]),28,28,false,limit(first.raw)),
+    beforePool:raster(mapSlice(second.relu,14,f),14,14,false,extent),
+    pooled:raster(mapSlice(second.pooled,7,f),7,7,false,extent),
+    vector:raster(state.flat,49,second.cout,false,limit(state.flat)), maps:[]
+  };
+}
+function drawFilm(progress,scanning=false){
+  const canvas=$("filmCanvas"), ctx=canvas.getContext("2d");
+  const left=48,right=376,top=64,size=216,mid=top+size/2;
+  ctx.clearRect(0,0,canvas.width,canvas.height);ctx.imageSmoothingEnabled=false;
+  ctx.strokeStyle="#648273";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(left+size+17,mid);
+  ctx.lineTo(right-17,mid);ctx.lineTo(right-24,mid-6);ctx.moveTo(right-17,mid);ctx.lineTo(right-24,mid+6);ctx.stroke();
+  function plate(img,x){ctx.drawImage(img,x,top,size,size);}
+  function marker(x,y,w,h){
+    ctx.strokeStyle="#132c23";ctx.lineWidth=5;ctx.strokeRect(x,y,w,h);
+    ctx.strokeStyle="#ffe18a";ctx.lineWidth=3;ctx.strokeRect(x,y,w,h);
+  }
+  function cell(origin,cols,rows,x,y,w=1,h=1){
+    marker(origin+x*size/cols,top+y*size/rows,w*size/cols,h*size/rows);
+  }
+  function shadePending(cols,rows,x,y){
+    if(!scanning)return;
+    const dx=size/cols,dy=size/rows,rest=cols-x-1;
+    ctx.fillStyle="rgba(19,31,26,.76)";
+    ctx.fillRect(right+(x+1)*dx,top+y*dy,rest*dx,dy);
+    ctx.fillRect(right,top+(y+1)*dy,size,(rows-y-1)*dy);
+  }
+  function caption(x,title,details){
+    ctx.textAlign="center";ctx.fillStyle="#1c3d30";ctx.font="600 23px 'Segoe UI', sans-serif";ctx.fillText(title,x+size/2,321);
+    ctx.fillStyle="#465f53";ctx.font="19px 'Segoe UI', sans-serif";ctx.fillText(details,x+size/2,350);
+  }
+  if(atlasStep===0){
+    const pos=Math.floor(progress*52),x=2+pos%18,y=6+Math.floor(pos/18)*5;
+    plate(filmImages.input,left);cell(left,28,28,x,y,5,5);
+    ctx.drawImage(filmImages.input,x,y,5,5,right,top,size,size);
+    ctx.strokeStyle="rgba(240,255,248,.38)";ctx.lineWidth=1;
+    for(let i=1;i<5;i++){
+      const d=i*size/5;ctx.beginPath();ctx.moveTo(right+d,top);ctx.lineTo(right+d,top+size);
+      ctx.moveTo(right,top+d);ctx.lineTo(right+size,top+d);ctx.stroke();
     }
-    ctx.restore();
+    caption(left,mask?"Imagen tapada":"Imagen original","28 × 28 píxeles");caption(right,"Zona ampliada","5 × 5 píxeles");
+  }else if(atlasStep===1){
+    const pos=Math.floor(progress*783),x=pos%28,y=Math.floor(pos/28);
+    plate(filmImages.input,left);plate(filmImages.filtered,right);
+    shadePending(28,28,x,y);
+    const x0=Math.max(x-1,0),y0=Math.max(y-1,0);
+    cell(left,28,28,x0,y0,Math.min(28,x+2)-x0,Math.min(28,y+2)-y0);cell(right,28,28,x,y);
+    caption(left,"Ventana del filtro","3 × 3 píxeles");caption(right,"Mapa de respuesta","Filtro "+(frontFilters[0]+1));
+  }else if(atlasStep===2){
+    const pos=Math.floor(progress*48),x=pos%7,y=Math.floor(pos/7);
+    plate(filmImages.beforePool,left);plate(filmImages.pooled,right);
+    shadePending(7,7,x,y);
+    cell(left,14,14,x*2,y*2,2,2);cell(right,7,7,x,y);
+    caption(left,"Antes de MaxPool","14 × 14 valores");caption(right,"Después de MaxPool","Máximo "+fmt(state.blocks[1].pooled[frontFilters[1]*49+pos],2));
+  }else if(atlasStep===3){
+    const j=Math.floor(progress*(state.flat.length-1)),f=Math.floor(j/49),offset=j%49;
+    if(!filmImages.maps[f])filmImages.maps[f]=raster(mapSlice(state.flat,7,f),7,7,false,limit(state.flat));
+    plate(filmImages.maps[f],left);plate(filmImages.vector,right);
+    shadePending(49,state.blocks[1].cout,offset,f);
+    cell(left,7,7,offset%7,Math.floor(offset/7));cell(right,49,state.blocks[1].cout,offset,f);
+    caption(left,"Mapa "+(f+1),"7 × 7 valores");caption(right,"Vector completo","Índice "+j+" · valor "+fmt(state.flat[j],2));
   }
-}
-function drawStation(i,progress=1){
-  paintPlate($("stations").children[i].querySelector("canvas"),atlasRasters[i],i===3,progress);
-}
-function atlasBlockLayers(block,front){
-  const side=block.size/2,extent=limit(block.pooled),layers=[];
-  for(let i=0;i<Math.min(4,block.cout);i++){
-    const channel=(front+i)%block.cout;
-    layers.push(raster(mapSlice(block.pooled,side,channel),side,side,false,extent));
-  }
-  return layers;
 }
 function paintAtlas(){
-  const stations=$("stations").children;
-  atlasRasters[0]=[raster(source(),28,28,true)];
-  const sizes=["28 × 28 píxeles"];
-  for(const [i,block] of state.blocks.entries()){
-    const side=block.size/2;
-    atlasRasters[i+1]=atlasBlockLayers(block,frontFilters[i]);
-    sizes.push(block.cout+" × "+side+" × "+side);
-  }
-  atlasRasters[3]=[raster(state.flat,49,state.blocks[1].cout)];
-  atlasRasters.forEach((_,i)=>drawStation(i));
-  sizes.push(state.flat.length.toLocaleString("es")+" valores");
-  sizes.forEach((size,i)=>stations[i].querySelector("small").textContent=size);
-  $("sampleHeading").textContent="Prenda de prueba #"+index;$("atlasId").value=index;
+  filmImages=buildFilmImages();
+  $("sampleHeading").textContent="Cambiar prenda · #"+index;$("atlasId").value=index;
   const top=winner(state),base=winner(originalState);
-  $("atlasGuess").textContent=data.clases[top];
-  const sorted=state.probs.map((prob,i)=>({prob,i})).sort((a,b)=>b.prob-a.prob).slice(0,3);
-  sorted.forEach(({prob,i},rank)=>{
+  $("atlasGuess").textContent=data.clases[top];$("atlasPct").textContent=percent(state.probs[top]);
+  state.probs.map((prob,i)=>({prob,i})).sort((a,b)=>b.prob-a.prob).slice(0,3).forEach(({prob,i},rank)=>{
     const line=$("rankings").children[rank];
     line.children[0].textContent=data.clases[i];line.children[1].textContent=percent(prob);
     line.querySelector("b").style.width=(100*prob)+"%";
   });
   for(const btn of $("sampleShelf").children)btn.setAttribute("aria-pressed",String(Number(btn.dataset.specimen)===index));
   $("quickMask").textContent=mask?"Restaurar imagen":"Tapar el centro";$("quickMask").setAttribute("aria-pressed",String(!!mask));
-  $("impact").textContent=mask?"Para «"+data.clases[base]+"», la probabilidad pasó de "+percent(originalState.probs[base])+" a "+percent(state.probs[base])+".":"Oculta 7 × 7 píxeles y compara la respuesta de la red.";
+  $("impact").textContent=mask?"Para «"+data.clases[base]+"», la probabilidad pasó de "+percent(originalState.probs[base])+" a "+percent(state.probs[base])+".":"Oculta 7 × 7 píxeles para probar cuánto influyen en la predicción.";
   syncAtlasLabel();setAtlasStep(atlasStep);
 }
-function switchView(map,operation=null){
-  pauseFilm();stopTour();
-  document.body.classList.toggle("atlasOpen",map);$("atlas").hidden=!map;
-  $("pageTitle").textContent=map?"De píxeles a prendas":"Lupa de capas";
-  $("pageLead").textContent=map?"Elige una prenda y sigue cómo sus 784 píxeles se convierten en una predicción.":"Pausa una operación para inspeccionar los píxeles, los pesos y el valor que produce el filtro.";
-  $("overviewBtn").setAttribute("aria-pressed",String(map));$("lensBtn").setAttribute("aria-pressed",String(!map));
-  if(map)paintAtlas();
-  else if(operation!==null){fresh=false;finishedFilm=false;selectOperation(operation);}
-  else prepareScene();
+function switchView(map,operation){
+  pauseFilm();stopTour();document.body.classList.toggle("atlasOpen",map);$("atlas").hidden=!map;
+  $("pageTitle").textContent=map?"De píxeles a prendas":"Lupa de capas";$("overviewBtn").hidden=map;
+  if(map){paintAtlas();$("stations").children[atlasStep].focus({preventScroll:true});}
+  else{
+    fresh=false;finishedFilm=false;selectOperation(operation);
+    if((atlasStep===1 && operation===0) || (atlasStep===2 && operation===5)){
+      channel=frontFilters[atlasStep-1];render();
+    }
+    $("sceneTitle").focus({preventScroll:true});
+  }
+  window.scrollTo(0,0);
 }
 function bindAtlas(){
-  for(const [i,name] of atlasNames.slice(0,4).entries()){
-    const btn=document.createElement("button"),cv=document.createElement("canvas");
-    cv.width=270;cv.height=210;cv.setAttribute("aria-hidden","true");
-    const label=document.createElement("strong");label.textContent=name;
-    btn.type="button";btn.className="station";btn.append(cv,label,document.createElement("small"));
-    btn.onclick=()=>{stopTour();tourFraction=0;atlasRasters.forEach((_,j)=>drawStation(j));setAtlasStep(i);};$("stations").append(btn);
+  for(const [i,name] of atlasNames.entries()){
+    const btn=document.createElement("button");btn.type="button";btn.className="station";btn.textContent=name;
+    btn.onclick=()=>{stopTour();tourFraction=0;setAtlasStep(i);};$("stations").append(btn);
   }
   for(let i=0;i<3;i++){
     const row=document.createElement("div"),rail=document.createElement("i");
     row.className="rankLine";rail.append(document.createElement("b"));
     row.append(document.createElement("span"),document.createElement("span"),rail);$("rankings").append(row);
   }
+  function pickSample(i){loadSample(i);$("samplePicker").open=false;$("sampleHeading").focus();}
   for(const i of [4,40,0,861,8,1]){
     const btn=document.createElement("button"),cv=document.createElement("canvas");
     paint(cv,images.subarray(i*784,(i+1)*784),28,28,255,true);cv.setAttribute("aria-hidden","true");
     btn.type="button";btn.dataset.specimen=i;btn.setAttribute("aria-label","Mostrar prenda "+i);btn.append(cv,"#"+i);
-    btn.onclick=()=>loadSample(i);$("sampleShelf").append(btn);
+    btn.onclick=()=>pickSample(i);$("sampleShelf").append(btn);
   }
-  $("overviewBtn").onclick=()=>switchView(true);$("lensBtn").onclick=()=>switchView(false);
-  function inspect(operation){
-    switchView(false,operation);
-    if(atlasStep===1 && operation===2 || atlasStep===2 && operation===5){
-      channel=frontFilters[atlasStep-1];render();
-    }
-    $("sceneTitle").focus({preventScroll:true});
-    $("lensBtn").scrollIntoView({block:"nearest"});
-  }
-  $("sceneTitle").tabIndex=-1;$("openStop").onclick=()=>inspect(atlasOperations[atlasStep]);
-  $("allScores").onclick=()=>inspect(8);$("atlasReveal").onclick=()=>$("reveal").click();
-  $("atlasSampleForm").onsubmit=e=>{e.preventDefault();loadSample($("atlasId").valueAsNumber);};
+  $("samplePicker").ontoggle=()=>{if($("samplePicker").open)stopTour();};
+  document.addEventListener("click",e=>{if(!$("samplePicker").contains(e.target))$("samplePicker").open=false;});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape" && $("samplePicker").open){$("samplePicker").open=false;$("sampleHeading").focus();}});
+  $("overviewBtn").onclick=()=>switchView(true);
+  $("sceneTitle").tabIndex=-1;$("openStop").onclick=()=>switchView(false,atlasOperations[atlasStep]);
+  $("allScores").onclick=()=>switchView(false,8);$("atlasReveal").onclick=()=>$("reveal").click();
+  $("atlasSampleForm").onsubmit=e=>{e.preventDefault();pickSample($("atlasId").valueAsNumber);};
   $("frontFilter").oninput=()=>{
-    stopTour();tourFraction=0;const blockIndex=atlasStep-1;
-    frontFilters[blockIndex]=Number($("frontFilter").value)-1;
-    atlasRasters[atlasStep]=atlasBlockLayers(state.blocks[blockIndex],frontFilters[blockIndex]);
-    drawStation(atlasStep);setAtlasStep(atlasStep);
+    stopTour();frontFilters[atlasStep-1]=Number($("frontFilter").value)-1;paintAtlas();
   };
   $("quickMask").onclick=()=>{
     stopTour();
@@ -909,14 +937,14 @@ function bindAtlas(){
   $("tour").onclick=()=>{
     if(tourTimer){stopTour();return;}
     if(atlasStep===4){tourFraction=0;setAtlasStep(0);}
-    $("tour").textContent="Pausar recorrido";$("tour").setAttribute("aria-pressed","true");
-    const durationMs=3000,reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+    $("tour").textContent="Pausar";$("tour").setAttribute("aria-pressed","true");
+    const durationMs=4900;
     let startTime=performance.now()-tourFraction*durationMs,previousDraw=-100;
     function tick(now){
       tourFraction=Math.min(1,(now-startTime)/durationMs);
-      if(!reduced && now-previousDraw>55){drawStation(atlasStep,tourFraction);previousDraw=now;}
+      if(!gentleMotion.matches && now-previousDraw>=55){drawFilm(tourFraction,true);previousDraw=now;}
       if(tourFraction>=1){
-        drawStation(atlasStep);setAtlasStep(atlasStep+1);tourFraction=0;startTime=now;
+        tourFraction=0;startTime=now;setAtlasStep(atlasStep+1);
         if(atlasStep===4){stopTour();return;}
       }
       tourTimer=requestAnimationFrame(tick);
@@ -942,7 +970,7 @@ function start(){
   }
   if(images.length!==784*labels.length || labels.length!==10000)throw new Error("Faltan imágenes o etiquetas de prueba.");
   weights=Object.fromEntries(Object.entries(data.pesos).map(([k,v])=>[k,new Float32Array(decode64(v).buffer)]));
-  bind();bindFilm();bindAtlas();loadSample(4);$("app").hidden=false;$("loading").hidden=true;$("present").hidden=false;$("viewSwitch").hidden=false;
+  bind();bindFilm();bindAtlas();loadSample(4);$("app").hidden=false;$("loading").hidden=true;$("present").hidden=false;$("samplePicker").hidden=false;
 }
 try {
   start();

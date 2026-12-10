@@ -2,11 +2,13 @@
 
 Proyecto final de Deep Learning de la UMSS. Una red convolucional entrenada con PyTorch clasifica una imagen de 28 × 28 píxeles en una de las diez categorías de Fashion-MNIST. En las 10.000 imágenes de prueba obtuvo un **87,87 % de exactitud** y un **F1 macro de 0,8764**.
 
-![Mapa interactivo con los dos bloques de la CNN y sus predicciones](demo/vista-general.png)
+![La prenda original y una ampliación de sus píxeles en el recorrido de la CNN](demo/vista-general.png)
 
 ## Probar la demo
 
-Descarga y extrae el proyecto o clona el repositorio. Abre `demo/Explorador_CNN.html` para ver **De píxeles a prendas**. El **Mapa de la red** muestra la imagen, los dos bloques convolucionales, el vector y las tres categorías más probables. Elige otra miniatura o introduce un índice del 0 al 9999. **Reproducir recorrido** anima las etapas. Selecciona un bloque para cambiar el filtro en primer plano o pulsa **Ver el cálculo** para abrir la **Lupa de capas**. Con **Tapar el centro** puedes comprobar si cambia la predicción. Para proyectar la vista actual, activa **Modo exposición**. El explorador funciona sin instalar Python y sin conexión a internet.
+Abre `demo/Explorador_CNN.html` desde la carpeta extraída y pulsa **Ver recorrido**. La animación sigue una sola prenda en cinco etapas. Puedes pausarla o saltar a una etapa pulsando su nombre. En **Cambiar prenda** hay seis ejemplos y un selector para las 10.000 imágenes de prueba.
+
+En **Explorar detalles** puedes cambiar el filtro, tapar el centro de la imagen, revelar la etiqueta real o abrir la **Lupa de capas** para ver el cálculo. **Modo exposición** amplía la vista para proyectarla. La demo funciona sin conexión y sin instalar Python.
 
 La entrega preparada para llevar a clase está disponible como `Entrega_Final_Prendas.zip`. [Descargar el ZIP de la entrega](https://github.com/Ye-530/clasificacion-prendas-cnn/releases/latest/download/Entrega_Final_Prendas.zip)
 
