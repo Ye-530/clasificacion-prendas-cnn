@@ -12,34 +12,51 @@ h1,h2,h3,p,figure,ol{margin:0}h1{font-size:clamp(26px,3vw,43px);line-height:1.08
 .sample input{width:73px;border:1px solid #a6b5a9;border-radius:5px;background:white;color:var(--ink);padding:8px}.toggle{cursor:pointer}.toggle input{width:17px;height:17px;accent-color:var(--green)}
 button{cursor:pointer}.play{border:0;border-radius:6px;background:var(--green);color:white;min-width:114px;min-height:39px;padding:9px 13px}.play:hover{background:#0d4937}.play::before{content:"▶";display:inline-block;width:20px;font-size:12px}.play[aria-pressed=true]::before{content:"Ⅱ"}
 :focus-visible{outline:3px solid #aa5e1a;outline-offset:3px}.error{font-size:14px;color:#8d3123}
-.board{display:grid;grid-template-columns:minmax(0,3.15fr) minmax(210px,1fr);gap:clamp(20px,2.7vw,42px);margin-top:clamp(19px,2.7vw,35px);align-items:start}
-.flow{min-width:0}.intro{color:var(--muted);margin-top:6px;font-size:15px}.stages{padding:0;list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,2.2vw,34px);margin:21px 0}
-.stage{position:relative;min-width:0}.stage:not(:last-child)::after{content:"→";position:absolute;top:clamp(36px,5vw,78px);right:calc(clamp(14px,2.2vw,34px)*-.85);font-size:18px;color:#577569}
-.stageArt{position:relative;background:#101d1a;aspect-ratio:1;max-height:200px;border-radius:5px;overflow:hidden}
-.stageArt canvas{display:block;width:100%;height:100%;image-rendering:pixelated}.stageArt i{position:absolute;border:2px solid var(--amber);box-shadow:0 0 0 1px #101b17;pointer-events:none}
+.board{display:grid;grid-template-columns:minmax(200px,.95fr) minmax(355px,2.15fr) minmax(225px,1.03fr);gap:clamp(14px,1.8vw,30px);margin-top:19px;align-items:start}
+.inputPanel,.featurePanel,.result{min-width:0}
+.panelTitle{margin-bottom:3px}.hint,.meaning,.intro,.formula{color:var(--muted);font-size:14px;line-height:1.34}
+.shape,.number,.sampleFig figcaption,.filterLabel,.kernelTitle{font:600 12px/1.35 var(--mono);color:var(--green)}
+.stageArt{position:relative;aspect-ratio:1;overflow:hidden;border-radius:4px;background:#10201b}
+.stageArt canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+.stageArt i,.stageArt em{position:absolute;pointer-events:none;display:block;border:2px solid var(--amber);box-shadow:0 0 0 1px #192b22}
+.stageArt em{border:1px solid white;box-shadow:0 0 0 1px #102019}
 #inputMap{cursor:crosshair}.regionPicker{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
 .stageArt:has(.regionPicker:focus-visible){outline:3px solid #a15012;outline-offset:3px}
-.stage h3{margin:11px 0 3px}.shape{font:600 clamp(12px,1.05vw,15px)/1.4 var(--mono);color:var(--green)}.stage p{font-size:14px;line-height:1.4;margin-top:5px;color:var(--muted)}
-.example{border-block:1px solid var(--rule);padding:14px 0;display:flex;align-items:center;justify-content:space-between;gap:18px}.example p{margin-top:5px;font-size:14px;color:var(--muted);max-width:45ch}
-.calculation{display:flex;flex:none;gap:9px;align-items:center;font:600 16px/1.15 var(--mono);white-space:nowrap}.quartet{display:grid;grid-template-columns:repeat(2,max-content);gap:3px}.quartet span,.maximum{min-width:4.6ch;text-align:center;padding:6px;background:#e2e7df;border-radius:3px}.quartet .chosen{background:#ffe3a1}.maximum{font-size:20px;background:#d1e5d7;color:#134c34}
-.result{border-left:1px solid var(--rule);padding-left:clamp(15px,2.1vw,32px);min-width:0}
-.ranks{list-style:none;padding:0;margin:14px 0 12px}.rank{display:grid;grid-template-columns:1fr auto;align-items:baseline;position:relative;padding:4px 0 5px;gap:0 5px;font-size:14px;color:#3f534a;font-variant-numeric:tabular-nums}
-.rail{grid-column:1/-1;height:3px;background:#e0e7de;margin-top:3px}.rail b{height:100%;display:block;background:#80a28f}.rank:first-child{color:var(--green);font-weight:700;font-size:clamp(18px,1.65vw,24px);line-height:1.2;padding-top:0}.rank:first-child .rail{height:5px}.rank:first-child b{background:var(--green)}
-.truth{border-top:1px solid var(--rule);padding-top:8px;font-size:14px}.truth strong{font-weight:650}.verdict{display:block;color:var(--green)}.verdict.error{color:#8d3123}.impact{font-size:13px;color:var(--muted);margin-top:5px}
-footer{color:var(--muted);font-size:12px;margin-top:18px}a{color:var(--green)}
-@media(min-width:850px) and (max-height:720px){.sheet{padding-block:16px}.board{margin-top:18px}.stages{margin:13px 0}.rank{padding-block:2px}.stageArt{max-width:min(100%,23vh)}}
-@media(max-width:950px){.board{gap:18px;grid-template-columns:minmax(0,3fr) minmax(180px,1fr)}.stages{gap:13px}.stage:not(:last-child)::after{display:none}.stage p{font-size:13px}.example{gap:8px}.calculation{font-size:14px}}
-@media(max-width:760px){.board{grid-template-columns:1fr}.result{border:0;padding:0}.ranks{display:grid;grid-template-rows:repeat(5,auto);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);column-gap:18px}.rank:first-child{font-size:16px}.verdict{display:inline;margin-left:6px}}
-.mobileGuide{display:none}
-@media(max-width:540px){
-  .sheet{padding:13px}.board{margin-top:16px;gap:15px}header{padding-bottom:12px;gap:11px}
-  .controls{gap:8px 12px}.controls label,.controls button{font-size:13px}.play{min-width:90px;min-height:37px}.sample input{width:65px}
-  .stages{grid-template-columns:repeat(4,minmax(0,1fr));margin:13px 0 6px;gap:7px}.stageArt{max-width:none}
-  .stage h3{font-size:14px;margin-top:5px}.shape{font-size:11px}.stage p{display:none}.shape span{display:block;white-space:nowrap}.shape .sep{display:none}
-  .mobileGuide{display:block;color:var(--muted);font-size:13px;margin:6px 0 12px}
-  .intro,.example p{font-size:13px;margin-top:3px}.example{gap:8px;padding:10px 0}.example h3{font-size:16px}
-  .calculation{gap:4px;font-size:12px}.quartet span,.maximum{padding:4px;min-width:4.3ch}.maximum{font-size:15px}
-  .rank{padding:2px 0;font-size:13px}.ranks{margin:8px 0}.truth{padding-top:6px}footer{margin-top:12px}
+.sampleFig .stageArt{width:clamp(124px,11.2vw,173px);max-width:100%;margin:9px 0 5px}
+.sampleFig figcaption{margin-bottom:4px}.inputPanel .hint{margin:5px 0 13px}
+.kernelBox{border-top:1px solid var(--rule);padding-top:9px}.kernelBox h3,.flatten h3{margin-bottom:4px}
+.matrices{display:flex;align-items:center;gap:6px;margin:7px 0 4px}.matrix{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px}
+.matrix span{font:12px/1.5 var(--mono);padding:2px 3px;background:#e6ebe1;text-align:center;white-space:nowrap}.kernelTitle{display:block;margin-bottom:3px;font-family:inherit}.matrices .times{margin-top:15px;color:var(--muted)}
+.number{margin-top:4px;font-size:13px}.meaning{margin-top:4px}
+.band{border-top:1px solid var(--rule);margin-top:9px;padding-top:6px}.bandHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
+.bandNote{font-size:13px;line-height:1.3;color:var(--muted);margin:0 0 5px}.bandHead h3{font:650 15px/1.25 "Segoe UI",sans-serif}.filterLabel{font:13px/1.3 "Segoe UI",sans-serif;color:var(--muted)}
+.filterLabel select{font:600 13px "Segoe UI",sans-serif;color:var(--green);background:#fff;border:1px solid #b7c4ba;padding:1px 3px;border-radius:4px}
+.stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.op{min-width:0;position:relative}.op:not(:last-child)::after{content:"→";position:absolute;right:1px;top:28px;color:#688773}
+.op .stageArt{width:clamp(60px,6.8vw,100px);max-width:85%}.op h4{font-size:15px;line-height:1.15;margin:4px 0 2px}.op .shape{font-size:12px}.readout{font:12px/1.35 var(--mono);color:#253e33;margin-top:3px;overflow-wrap:anywhere}
+.legend{font-size:13px;color:var(--muted);margin-top:3px}.legend b{display:inline-block;width:9px;height:9px;border-radius:1px;margin-right:2px}
+.flatten{display:flex;align-items:center;gap:12px;border-top:1px solid var(--rule);padding-top:9px;margin-top:10px}.flatten .stageArt{width:100px;height:57px;aspect-ratio:auto;flex:none}
+.flatten p{font-size:13px}.calc{margin-top:9px;padding:7px 9px;background:#eef1e9;border-radius:4px;display:flex;align-items:center;flex-wrap:wrap;gap:4px 7px;font-size:13px}
+.quartet{display:flex;gap:3px}.quartet span,.maximum{padding:2px 4px;font:600 12px/1.3 var(--mono);color:#234b38;background:#dce4d7}.quartet .chosen{background:#ffe1a0}.maximum{background:#cce0cf}
+.result{border-left:1px solid var(--rule);padding-left:clamp(12px,1.4vw,24px)}.result .intro{margin:7px 0 10px}.result .intro strong{color:var(--ink)}
+.scores{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;table-layout:auto}.scores th{font:600 12px "Segoe UI",sans-serif;color:var(--muted);text-align:right;padding:2px 0 5px}
+.scores th:first-child,.scores td:first-child{text-align:left}.scores td{text-align:right;font-size:14px;padding:5px 0;border-top:1px solid #e1e5dd}.scores td:nth-child(2){color:#4b6056}
+.scores tr:first-child td{color:var(--green);font-weight:700}.probability{position:relative;padding-bottom:4px;display:inline-block;min-width:5.7ch}
+.rail{position:absolute;bottom:0;left:0;width:100%;height:2px;background:#dce3d9}.rail b{display:block;height:100%;background:#6d9980}.scores tr:first-child .rail b{background:var(--green)}
+.truth{border-top:1px solid var(--rule);padding-top:8px;font-size:14px}.verdict{color:var(--green);display:block}.verdict.error{color:#8d3123}.impact{font-size:13px;margin-top:3px;color:var(--muted)}footer{color:var(--muted);font-size:12px;margin-top:14px}a{color:var(--green)}
+@media(min-width:1000px) and (max-height:750px){.sheet{padding-block:14px}header{padding-bottom:12px}.board{margin-top:13px}.op .stageArt{width:min(6.8vw,10.5vh)}.band{margin-top:6px}.calc{margin-top:5px}}
+@media(max-width:1090px){.sheet{padding-inline:16px}.board{grid-template-columns:minmax(188px,.95fr) minmax(330px,1.85fr) minmax(190px,1fr);gap:15px}.matrix span{font-size:11px;padding:1px 2px}.stages{gap:8px}}
+@media(max-width:820px){.board{grid-template-columns:minmax(180px,.85fr) minmax(0,1.7fr)}.result{grid-column:1/-1;border:0;border-top:1px solid var(--rule);padding:12px 0 0}.scores{max-width:560px}.op .stageArt{width:85px}}
+@media(max-width:570px){.sheet{padding:13px}header{gap:10px;padding-bottom:12px}.controls{gap:8px 12px}.controls label,.controls button{font-size:13px}.play{min-width:90px}.sample input{width:65px}
+.board{display:block;margin-top:14px}.inputPanel{display:grid;grid-template-columns:minmax(92px,.84fr) minmax(155px,1.3fr);gap:0 12px}.inputPanel .sampleFig .stageArt{width:105px}.kernelBox{border:0;padding:0}.inputPanel .hint{margin-bottom:4px}.featurePanel,.result{margin-top:16px}
+.bandHead h3,.op h4{font-size:14px}.op .stageArt{width:min(100%,87px)}.stages{gap:7px}.op:not(:last-child)::after{right:0;font-size:12px}.matrices{gap:3px}.matrix span{font-size:10px;padding:2px 1px}.shape,.readout{font-size:11px}.flatten .stageArt{width:80px}.result{padding-top:10px}}
+@media(min-width:900px) and (max-width:1150px) and (max-height:740px){
+  .sheet{padding-block:10px}header{padding-bottom:8px}.board{margin-top:10px}
+  .op .stageArt{width:60px}.band{padding-top:4px;margin-top:5px}.bandHead{margin:0 0 3px}
+  .bandNote,.legend{font-size:12px}.readout{font-size:11px;line-height:1.25}.op h4{margin-top:3px}
+  .flatten{padding-top:5px;margin-top:5px}.flatten .stageArt{height:42px;width:82px}
+  .scores td{padding-block:2px}.result .intro{margin:4px 0 6px;font-size:13px}
+  footer{margin-top:7px}
 }
 </style>
 </head><body><main class="sheet">
@@ -54,24 +71,34 @@ footer{color:var(--muted);font-size:12px;margin-top:18px}a{color:var(--green)}
 <p id="recovery" hidden><a href="./Explorador_CNN.html">Abrir la demo con sus datos</a></p>
 <noscript>Activa JavaScript para calcular la predicción.</noscript>
 <div class="board" id="app" hidden>
-<section class="flow" aria-labelledby="flowTitle"><h2 id="flowTitle">Cómo lee la imagen la red</h2>
-<p class="intro">Toca una zona de la prenda y sigue el marco amarillo. En los mapas, los tonos claros indican mayor activación.</p>
-<ol class="stages">
-<li class="stage"><div class="stageArt"><canvas id="inputMap" role="img" aria-label="Imagen de entrada en escala de grises"></canvas><i aria-hidden="true"></i><input type="range" class="regionPicker" id="zone" min="0" max="48" value="0" aria-label="Zona de la prenda. Usa las flechas para elegir fila y columna."></div>
-<h3>Entrada</h3><div class="shape">28 × 28 píxeles</div><p>La red divide cada intensidad por 255 para trabajar con valores de 0 a 1.</p></li>
-<li class="stage"><div class="stageArt"><canvas id="firstMap" role="img" aria-label="Un mapa del primer bloque después de MaxPool"></canvas><i aria-hidden="true"></i></div>
-<h3>Bloque 1</h3><div class="shape" id="firstShape"></div><p>Los filtros buscan patrones locales. ReLU conserva las respuestas positivas y MaxPool reduce el tamaño.</p></li>
-<li class="stage"><div class="stageArt"><canvas id="secondMap" role="img" aria-label="Un mapa del segundo bloque después de MaxPool"></canvas><i aria-hidden="true"></i></div>
-<h3>Bloque 2</h3><div class="shape" id="secondShape"></div><p>Combina los patrones anteriores. Cada casilla resume una región más amplia de la prenda.</p></li>
-<li class="stage"><div class="stageArt"><canvas id="vectorMap" role="img" aria-label="Vector de características. Cada fila representa un mapa del segundo bloque."></canvas><i aria-hidden="true"></i></div>
-<h3>Vector</h3><div class="shape" id="flatShape"></div><p>Flatten pone los mapas en una lista. Cada fila del dibujo reúne los 49 valores de un mapa.</p></li>
-</ol>
-<p class="mobileGuide">La red normaliza los píxeles. Los filtros combinan patrones, ReLU conserva las respuestas positivas y MaxPool reduce los mapas. Flatten ordena sus valores en una lista.</p>
-<div class="example"><div><h3>Un cálculo de MaxPool</h3><p>En el bloque 2, el mayor de estos cuatro valores pasa a la casilla marcada y conserva su valor en el vector.</p></div>
-<div class="calculation" aria-label="Cuatro valores de entrada y su máximo"><div id="quartet" class="quartet"><span></span><span></span><span></span><span></span></div><span aria-hidden="true">→</span><output class="maximum" id="maximum" aria-label="Máximo" aria-live="off"></output></div></div>
-</section>
-<section class="result" aria-labelledby="resultTitle"><h2 id="resultTitle">Predicción</h2><p class="intro">Linear puntúa las diez clases. Softmax las convierte en probabilidades.</p>
-<ol class="ranks" id="ranks" aria-label="Clases de mayor a menor probabilidad"></ol>
+<section class="inputPanel" aria-label="Imagen y cálculo de la primera convolución"><div>
+<h2 class="panelTitle">Entrada</h2><figure class="sampleFig"><div class="stageArt"><canvas id="inputMap" role="img" aria-label="Prenda con la región que llega al segundo bloque y el parche usado en Conv2d 1"></canvas><i aria-hidden="true"></i><em aria-hidden="true"></em><input type="range" class="regionPicker" id="zone" min="0" max="48" value="0" aria-label="Zona de la prenda. Usa las flechas para elegir fila y columna."></div>
+<figcaption>1 × 28 × 28</figcaption></figure><p class="hint">Toca la prenda para elegir una región. El marco amarillo la sigue por la red.</p></div>
+<div class="kernelBox"><h3>Dentro de Conv2d 1</h3><p class="meaning">El cuadro blanco toma nueve píxeles. Cada uno se multiplica por el peso que ocupa su posición.</p>
+<div class="matrices"><div><span class="kernelTitle">Entrada ÷ 255</span><div id="patch" class="matrix"></div></div><span class="times" aria-hidden="true">×</span><div><span class="kernelTitle">Pesos 3 × 3</span><div id="weights" class="matrix"></div></div></div>
+<p class="meaning">Suma de productos + sesgo</p><p id="convFormula" class="number"></p><p class="meaning">El filtro avanza un píxel y usa ceros en el borde. Las cifras están redondeadas.</p></div></section>
+<section class="featurePanel" aria-labelledby="flowTitle"><h2 class="panelTitle" id="flowTitle">Capas de la CNN</h2>
+<p class="legend"><b style="background:#e68c73"></b> Negativo · <b style="background:#121e20"></b> Cero · <b style="background:#bedf9d"></b> Positivo. Cada imagen muestra la salida del filtro elegido.</p>
+<section class="band" aria-labelledby="band1"><div class="bandHead"><h3 id="band1">Bloque 1 · <span id="channels1"></span></h3>
+<label class="filterLabel">Filtro <select id="filter1" aria-label="Filtro del bloque 1"></select></label></div>
+<p class="bandNote">ReLU lleva los negativos a cero. MaxPool conserva el mayor de cada grupo de 2 × 2.</p>
+<div class="stages">
+<div class="op"><div class="stageArt"><canvas id="convMap1" role="img" aria-label="Respuesta de la convolución 1 antes de ReLU"></canvas><i aria-hidden="true"></i><em aria-hidden="true"></em></div><h4>Conv2d 1</h4><div class="shape" id="convShape1"></div><p class="readout" id="convRead1"></p></div>
+<div class="op"><div class="stageArt"><canvas id="reluMap1" role="img" aria-label="Salida de ReLU 1 para el mismo filtro"></canvas><i aria-hidden="true"></i><em aria-hidden="true"></em></div><h4>ReLU 1</h4><div class="shape" id="reluShape1"></div><p class="readout" id="reluRead1"></p></div>
+<div class="op"><div class="stageArt"><canvas id="firstMap" role="img" aria-label="Salida de MaxPool2d 1"></canvas><i aria-hidden="true"></i><em aria-hidden="true"></em></div><h4>MaxPool2d 1</h4><div class="shape" id="poolShape1"></div><p class="readout" id="poolRead1"></p></div></div></section>
+<section class="band" aria-labelledby="band2"><div class="bandHead"><h3 id="band2">Bloque 2 · <span id="channels2"></span></h3>
+<label class="filterLabel">Filtro <select id="filter2" aria-label="Filtro del bloque 2"></select></label></div>
+<p class="bandNote">Cada filtro combina todos los mapas del bloque anterior usando un kernel de 3 × 3 por canal.</p>
+<div class="stages">
+<div class="op"><div class="stageArt"><canvas id="convMap2" role="img" aria-label="Respuesta de la convolución 2 antes de ReLU"></canvas><i aria-hidden="true"></i><em aria-hidden="true"></em></div><h4>Conv2d 2</h4><div class="shape" id="convShape2"></div><p class="readout" id="convRead2"></p></div>
+<div class="op"><div class="stageArt"><canvas id="reluMap2" role="img" aria-label="Salida de ReLU 2 para el mismo filtro"></canvas><i aria-hidden="true"></i><em aria-hidden="true"></em></div><h4>ReLU 2</h4><div class="shape" id="reluShape2"></div><p class="readout" id="reluRead2"></p></div>
+<div class="op"><div class="stageArt"><canvas id="secondMap" role="img" aria-label="Salida de MaxPool2d 2"></canvas><i aria-hidden="true"></i></div><h4>MaxPool2d 2</h4><div class="shape" id="poolShape2"></div><p class="readout" id="poolRead2"></p></div></div></section>
+<div class="calc"><strong>MaxPool 2</strong><span>Máximo de</span><div id="quartet" class="quartet"><span></span><span></span><span></span><span></span></div><span aria-hidden="true">→</span><output class="maximum" id="maximum" aria-label="Máximo" aria-live="off"></output></div>
+<div class="flatten"><div class="stageArt"><canvas id="vectorMap" role="img" aria-label="Vector completo organizado en filas de 49 valores por canal"></canvas><i aria-hidden="true"></i></div><div><h3>Flatten</h3><p id="flatShape" class="shape"></p><p id="flatRead" class="readout"></p></div></div></section>
+<section class="result" aria-labelledby="resultTitle"><h2 id="resultTitle">Clasificación</h2>
+<p class="intro"><strong>Linear</strong> combina el vector con los pesos de cada clase y suma su sesgo. Produce diez puntuaciones (<em>logits</em>).</p>
+<p class="intro"><strong>Softmax</strong> convierte esos diez valores en probabilidades que suman 100 % antes del redondeo.</p>
+<table class="scores" aria-label="Puntuaciones de Linear y probabilidades de Softmax"><thead><tr><th scope="col">Clase</th><th scope="col">Linear</th><th scope="col">Softmax</th></tr></thead><tbody id="ranks"></tbody></table>
 <p class="truth">Etiqueta real · <strong id="truth"></strong> <span id="verdict" class="verdict"></span></p><p id="impact" class="impact" hidden></p></section></div>
 <footer>Imágenes de prueba de <a href="https://github.com/zalandoresearch/fashion-mnist">Fashion-MNIST</a> · Red entrenada en el notebook del proyecto.</footer></main>
 <script type="application/json" id="model-data">__DATOS_CNN__</script>
@@ -179,7 +206,7 @@ function infer(image,weights,f){
   });
   const maximum=Math.max(...logits), exps=Array.from(logits,x=>Math.exp(x-maximum));
   const sum=exps.reduce((a,b)=>a+b,0);
-  return {blocks:[first,second],flat,logits,probs:exps.map(v=>v/sum)};
+  return {normalized,blocks:[first,second],flat,logits,probs:exps.map(v=>v/sum)};
 }
 function limit(arr) {
   let max=0;
@@ -193,18 +220,23 @@ function color(v,extent) {
   if(v>=0) {lo=a<.5?dark:middle;hi=a<.5?middle:end;a=a<.5?2*a:2*a-1;}
   return lo.map((s,i)=>Math.round(s+(hi[i]-s)*a));
 }
-let data,images,labels,weights,state,baseline,sampleIndex=4,cellIndex=0,secondChannel=0;
+let data,images,labels,weights,state,baseline,sampleIndex=4,cellIndex=0,firstChannel=0,secondChannel=0;
 let timer=null, walked=0, inputTimer=null;
 const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)");
 const winner=prediction=>prediction.probs.indexOf(Math.max(...prediction.probs));
 
-function strongestMap(values,side){
-  const area=side*side;
-  let selected=0,largest=-1;
-  for(let offset=0;offset<values.length;offset+=area){
-    let sum=0;
-    for(let j=offset;j<offset+area;j++)sum+=values[j];
-    if(sum>largest){largest=sum;selected=offset/area;}
+// Para la exposición se elige un filtro con respuestas de ambos signos; los selectores permiten ver los demás.
+function illustrativeFilter(block){
+  const area=block.size*block.size;
+  let selected=0,best=-1;
+  for(let ch=0;ch<block.cout;ch++){
+    let positive=0,negative=0;
+    const response=channelMap(block.raw,block.size,ch);
+    for(const value of response){
+      if(value>0)positive+=value;else negative-=value;
+    }
+    const score=Math.min(positive,negative)/(area*(limit(response)||1));
+    if(score>best){best=score;selected=ch;}
   }
   return selected;
 }
@@ -217,27 +249,77 @@ function drawMap(id,values,w,h,extent,gray=false){
   });
   ctx.putImageData(pixels,0,0);
 }
-function mark(id,w,h,x0,y0,x1,y1){
-  const box=$(id).nextElementSibling.style;
+function mark(id,w,h,x0,y0,x1,y1,detail=false){
+  const box=$(id).parentElement.querySelector(detail?"em":"i").style;
   const left=Math.max(0,x0), top=Math.max(0,y0);
   box.left=100*left/w+"%";box.top=100*top/h+"%";
   box.width=100*(Math.min(w,x1)-left)/w+"%";box.height=100*(Math.min(h,y1)-top)/h+"%";
 }
+function channelMap(values,side,ch){
+  return values.subarray(ch*side*side,(ch+1)*side*side);
+}
+function paintLayers(){
+  const channels=[firstChannel,secondChannel];
+  state.blocks.forEach((block,i)=>{
+    const n=i+1, ch=channels[i], side=block.size, pooledSide=side/2;
+    const before=channelMap(block.raw,side,ch), after=channelMap(block.relu,side,ch);
+    const pooled=channelMap(block.pooled,pooledSide,ch);
+    const scale=limit(before);
+    drawMap("convMap"+n,before,side,side,scale);
+    drawMap("reluMap"+n,after,side,side,scale);
+    drawMap(i===0?"firstMap":"secondMap",pooled,pooledSide,pooledSide,scale);
+    if(i===1)drawMap("vectorMap",state.flat,49,block.cout,limit(state.flat));
+    $("channels"+n).textContent=(i===0?1:state.blocks[0].cout)+" → "+block.cout+" canales";
+    $("convShape"+n).textContent=block.cout+" × "+side+" × "+side;
+    $("reluShape"+n).textContent=$("convShape"+n).textContent;
+    $("poolShape"+n).textContent=block.cout+" × "+pooledSide+" × "+pooledSide;
+    $("filter"+n).value=String(ch);
+  });
+  $("flatShape").textContent=state.blocks[1].cout+" × 7 × 7 → "+state.flat.length+" valores";
+}
+function showConvolutionPatch(r,c){
+  const patch=$("patch").children, kernel=$("weights").children;
+  const bias=weights["conv1.bias"][firstChannel];
+  let sum=0;
+  for(let j=0;j<9;j++){
+    const y=r+Math.floor(j/3)-1,x=c+j%3-1;
+    const pixel=y<0 || x<0 || y>=28 || x>=28?0:state.normalized[y*28+x];
+    const weight=weights["conv1.weight"][firstChannel*9+j];
+    sum+=pixel*weight;patch[j].textContent=fmt(pixel,2);kernel[j].textContent=fmt(weight,2);
+  }
+  $("convFormula").textContent=fmt(sum,3)+(bias<0?" − ":" + ")+fmt(Math.abs(bias),3)+" ≈ "+fmt(sum+bias,3);
+}
 function showCell(pos){
   cellIndex=pos;
-  const r=Math.floor(pos/7), c=pos%7, block=state.blocks[1];
-  // Conv3 con padding 1 y Pool2 en cada bloque: una casilla final abarca hasta 10 × 10 píxeles.
+  const r=Math.floor(pos/7),c=pos%7;
+  const [first,second]=state.blocks;
+  // El marco de entrada cubre el campo receptivo final. En blanco se ilustra un solo término de esa ruta.
   mark("inputMap",28,28,4*c-3,4*r-3,4*c+7,4*r+7);
+  mark("inputMap",28,28,4*c-1,4*r-1,4*c+2,4*r+2,true);
+  showConvolutionPatch(4*r,4*c);
+  for(const [i,block] of state.blocks.entries()){
+    const n=i+1,ch=i===0?firstChannel:secondChannel,pr=i===0?2*r:r,pc=i===0?2*c:c;
+    const y=2*pr,x=2*pc,side=block.size, index=ch*side*side+y*side+x;
+    for(const id of ["convMap"+n,"reluMap"+n]){
+      mark(id,side,side,x,y,x+2,y+2);mark(id,side,side,x,y,x+1,y+1,true);
+    }
+    const value=block.raw[index];
+    $("convRead"+n).textContent=(i===0?"9":"9 × "+first.cout)+" productos + sesgo ≈ "+fmt(value,2);
+    $("reluRead"+n).textContent="ReLU("+fmt(value,2)+") = "+fmt(block.relu[index],2);
+    $("poolRead"+n).textContent="Máx. de 2 × 2 = "+fmt(block.pooled[ch*(side/2)**2+pr*(side/2)+pc],2);
+  }
   mark("firstMap",14,14,2*c-1,2*r-1,2*c+3,2*r+3);
+  mark("firstMap",14,14,2*c,2*r,2*c+1,2*r+1,true);
   mark("secondMap",7,7,c,r,c+1,r+1);
-  mark("vectorMap",49,block.cout,pos,secondChannel,pos+1,secondChannel+1);
-  const four=poolBlock(block.relu,14,secondChannel,r,c), max=block.pooled[secondChannel*49+pos];
+  mark("vectorMap",49,second.cout,pos,secondChannel,pos+1,secondChannel+1);
+  const index=secondChannel*49+pos, four=poolBlock(second.relu,14,secondChannel,r,c),max=state.flat[index];
   let decimals=2;
   while(decimals<7 && four.some(v=>v<max && v.toFixed(decimals)===max.toFixed(decimals)))decimals++;
   four.forEach((value,i)=>{
     const span=$("quartet").children[i];span.textContent=fmt(value,decimals);span.classList.toggle("chosen",value===max);
   });
   $("maximum").textContent=fmt(max,decimals);
+  $("flatRead").textContent="El mismo valor en la lista: vector["+index+"] = "+fmt(max,decimals);
   $("zone").value=pos;
   $("zone").setAttribute("aria-valuetext","Fila "+(r+1)+", columna "+(c+1)+". Máximo "+fmt(max,decimals));
 }
@@ -245,11 +327,12 @@ function paintResult(){
   const ranked=state.probs.map((prob,i)=>({prob,i})).sort((a,b)=>b.prob-a.prob);
   $("ranks").replaceChildren();
   for(const {prob,i} of ranked){
-    const row=document.createElement("li"), name=document.createElement("span"), score=document.createElement("span");
-    const rail=document.createElement("span"), bar=document.createElement("b");
-    row.className="rank";rail.className="rail";rail.setAttribute("aria-hidden","true");
-    name.textContent=data.clases[i];score.textContent=prob>0 && prob<.0005?"< 0,1 %":percent(prob);bar.style.width=prob*100+"%";
-    rail.append(bar);row.append(name,score,rail);$("ranks").append(row);
+    const row=document.createElement("tr"),name=row.insertCell(),logit=row.insertCell(),score=row.insertCell();
+    const value=document.createElement("span"),rail=document.createElement("span"),bar=document.createElement("b");
+    name.textContent=data.clases[i];logit.textContent=fmt(state.logits[i],2);
+    value.className="probability";value.textContent=prob>0 && prob<.0005?"< 0,1 %":percent(prob);
+    rail.className="rail";rail.setAttribute("aria-hidden","true");bar.style.width=prob*100+"%";
+    rail.append(bar);value.append(rail);score.append(value);$("ranks").append(row);
   }
   const actual=labels[sampleIndex], correct=ranked[0].i===actual;
   $("truth").textContent=data.clases[actual];$("verdict").textContent=correct?"La red acertó.":"La red se equivocó.";
@@ -273,6 +356,19 @@ function animate(){
     if(walked===49)stopAnimation();
   },reducedMotion.matches?950:300);
 }
+// Para empezar sobre la prenda, busca una ventana con señal donde sea visible el efecto de ReLU.
+function openingCell(){
+  const [first,second]=state.blocks,pooled=channelMap(second.pooled,7,secondChannel);
+  let selected=pooled.indexOf(Math.max(...pooled)),best=0;
+  for(let pos=0;pos<49;pos++){
+    const r=Math.floor(pos/7),c=pos%7;
+    const inputPos=4*r*28+4*c;
+    const negative=first.raw[firstChannel*784+inputPos]<0 || second.raw[secondChannel*196+2*r*14+2*c]<0;
+    const signal=state.normalized[inputPos]*pooled[pos];
+    if(negative && signal>best){best=signal;selected=pos;}
+  }
+  return selected;
+}
 function showSample(i,keepCell=false){
   walked=0;stopAnimation();sampleIndex=i;
   let input=images.subarray(i*784,(i+1)*784);
@@ -283,22 +379,12 @@ function showSample(i,keepCell=false){
     for(let y=11;y<18;y++)input.fill(0,28*y+11,28*y+18);
     state=infer(input,weights,data.filtros);
   }
-  const [first,second]=state.blocks;
-  // Se conservan los canales de referencia al tapar la prenda para poder compararlos.
-  const firstChannel=strongestMap(baseline.blocks[0].pooled,14);
-  secondChannel=strongestMap(baseline.blocks[1].pooled,7);
-  const firstMap=first.pooled.subarray(firstChannel*196,(firstChannel+1)*196);
-  const secondMap=second.pooled.subarray(secondChannel*49,(secondChannel+1)*49);
-  const scale=limit(state.flat);
-  drawMap("inputMap",input,28,28,255,true);drawMap("firstMap",firstMap,14,14,limit(firstMap));
-  drawMap("secondMap",secondMap,7,7,scale);drawMap("vectorMap",state.flat,49,second.cout,scale);
-  for(const [id,count,side] of [["firstShape",first.cout,14],["secondShape",second.cout,7]]){
-    const dims=document.createElement("span"),sep=document.createElement("span");
-    dims.textContent=side+" × "+side;sep.className="sep";sep.textContent=" · ";
-    $(id).replaceChildren(count+" mapas",sep,dims);
+  if(!keepCell){
+    firstChannel=illustrativeFilter(baseline.blocks[0]);
+    secondChannel=illustrativeFilter(baseline.blocks[1]);
   }
-  $("flatShape").textContent=state.flat.length+" valores";
-  paintResult();showCell(keepCell?cellIndex:secondMap.indexOf(Math.max(...secondMap)));
+  drawMap("inputMap",input,28,28,255,true);paintLayers();paintResult();
+  showCell(keepCell?cellIndex:openingCell());
 }
 function readSample(){
   clearTimeout(inputTimer);
@@ -308,6 +394,18 @@ function readSample(){
   if(valid && i!==sampleIndex)showSample(i);
 }
 function bindControls(){
+  for(const [i,count] of [data.filtros,2*data.filtros].entries()){
+    const sel=$("filter"+(i+1));
+    for(let ch=0;ch<count;ch++)sel.add(new Option(String(ch+1),String(ch)));
+    sel.onchange=()=>{
+      stopAnimation();
+      if(i===0)firstChannel=Number(sel.value);else secondChannel=Number(sel.value);
+      paintLayers();showCell(cellIndex);
+    };
+  }
+  for(const id of ["patch","weights"]){
+    for(let j=0;j<9;j++)$(id).append(document.createElement("span"));
+  }
   const image=$("inputMap"), picker=$("zone");
   function selectZone(pos){
     walked=0;stopAnimation();showCell(pos);
@@ -353,6 +451,11 @@ function start(){
   if(images.length!==784*labels.length || labels.length!==10000)throw new Error("Faltan imágenes o etiquetas de prueba.");
   weights=Object.fromEntries(Object.entries(data.pesos).map(([k,v])=>[k,new Float32Array(decode64(v).buffer)]));
   bindControls();showSample(4);$("app").hidden=false;$("controls").hidden=false;$("loading").hidden=true;
+  const frame=window.frameElement;
+  if(frame){
+    const sheet=document.querySelector("main");
+    new ResizeObserver(()=>{frame.style.height=Math.ceil(sheet.getBoundingClientRect().height+2)+"px";}).observe(sheet);
+  }
 }
 try {
   start();

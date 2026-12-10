@@ -2,11 +2,13 @@
 
 Proyecto final de Deep Learning de la UMSS. Una red convolucional entrenada con PyTorch clasifica una imagen de 28 × 28 píxeles en una de las diez categorías de Fashion-MNIST. En las 10.000 imágenes de prueba obtuvo un **87,87 % de exactitud** y un **F1 macro de 0,8764**.
 
-![La imagen, los mapas, un cálculo de MaxPool y las diez probabilidades en una sola pantalla](demo/vista-general.png)
+![Los mapas de cada convolución, ReLU y MaxPool, el vector y la tabla de clasificación](demo/vista-general.png)
 
 ## Probar la demo
 
-Abre `demo/Explorador_CNN.html` desde la carpeta extraída. La imagen, los dos bloques, el vector y la predicción aparecen juntos. Toca o haz clic en la prenda para detenerte en una zona. También puedes llegar a la imagen con el tabulador y moverte con las flechas. El marco amarillo indica qué zona de la prenda influye en la casilla elegida del segundo bloque. El cálculo de MaxPool muestra cuál de cuatro valores llega al vector.
+Abre `demo/Explorador_CNN.html` desde la carpeta extraída. Las dos filas muestran las salidas reales de **Conv2d → ReLU → MaxPool2d**. En cada fila puedes elegir un filtro y comparar el mismo canal antes y después de cada operación. A la izquierda aparecen los nueve píxeles normalizados, los pesos del primer filtro y su suma con el sesgo. La segunda convolución combina todos los canales de la primera fila.
+
+Toca la imagen o usa las flechas con el foco en ella. El marco amarillo señala regiones relacionadas y el blanco identifica el ejemplo numérico. Sigue un máximo del segundo bloque hasta su índice en **Flatten**. La tabla de la derecha muestra, para cada clase, el *logit* de **Linear** y la probabilidad obtenida con **Softmax**.
 
 Escribe un índice de 0 a 9999 en **Prenda n.º**, usa **Animar** para mover el marco o activa **Tapar centro** para comparar el resultado con la imagen original. Las diez probabilidades y la etiqueta real se actualizan en la misma pantalla. La demo funciona sin conexión y sin instalar Python.
 

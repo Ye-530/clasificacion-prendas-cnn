@@ -23,14 +23,16 @@ class ExploradorDePrendas(unittest.TestCase):
 
     def test_prediccion_y_etiqueta_siempre_visibles(self):
         pagina = self.page
-        expect(pagina.locator(".stages canvas")).to_have_count(4)
-        expect(pagina.locator("#ranks li")).to_have_count(10)
+        expect(pagina.locator(".stages canvas")).to_have_count(6)
+        expect(pagina.locator("#app canvas")).to_have_count(8)
+        expect(pagina.locator("#ranks tr")).to_have_count(10)
         for element in pagina.locator(".stages canvas, #ranks, #truth, #maximum").all():
             expect(element).to_be_visible()
-        primera = pagina.locator("#ranks li").first
-        expect(primera).to_have_text("Camisa65,8 %")
+        primera = pagina.locator("#ranks tr").first
+        expect(primera.locator("td")).to_have_text(["Camisa", "1,92", "65,8 %"])
         pagina.locator("#sampleId").fill("40")
-        expect(primera).to_have_text("Polera/top85,7 %")
+        expect(primera.locator("td").first).to_have_text("Polera/top")
+        expect(primera.locator("td").last).to_have_text("85,7 %")
         expect(pagina.locator("#truth")).to_have_text("Camisa")
         expect(pagina.locator("#verdict")).to_have_text("La red se equivocó.")
 
@@ -101,3 +103,25 @@ class ExploradorDePrendas(unittest.TestCase):
         zona.press("ArrowDown")
         expect(zona).to_have_value("48")
         self.assertEqual(clases, pagina.locator("#ranks").inner_text())
+
+    def test_filtros_visibles_conservan_region_y_prediccion(self):
+        pagina = self.page
+        expect(pagina.locator(".op h4")).to_have_text([
+            "Conv2d 1", "ReLU 1", "MaxPool2d 1", "Conv2d 2", "ReLU 2", "MaxPool2d 2"
+        ])
+        expect(pagina.locator("#filter1 option")).to_have_count(16)
+        expect(pagina.locator("#filter2 option")).to_have_count(32)
+        zona = pagina.locator("#zone").input_value()
+        clases = pagina.locator("#ranks").inner_text()
+        for numero in (1, 2):
+            filtro = pagina.locator(f"#filter{numero}")
+            mapa = pagina.locator(f"#convMap{numero}")
+            antes = mapa.evaluate("canvas => canvas.toDataURL()")
+            siguiente = "1" if filtro.input_value() == "0" else "0"
+            filtro.select_option(siguiente)
+            self.assertNotEqual(antes, mapa.evaluate("canvas => canvas.toDataURL()"))
+            expect(pagina.locator("#zone")).to_have_value(zona)
+            self.assertEqual(clases, pagina.locator("#ranks").inner_text())
+        pagina.locator("#mask").check()
+        expect(pagina.locator("#filter2")).to_have_value(siguiente)
+        expect(pagina.locator("#zone")).to_have_value(zona)
