@@ -21,107 +21,94 @@ class ExploradorDePrendas(unittest.TestCase):
         pagina = Path(__file__).resolve().parents[1] / "demo" / "Explorador_CNN.html"
         self.page.goto(pagina.as_uri())
 
-    def test_prediccion_y_etiqueta_siempre_visibles(self):
+    def test_recorrido_y_prediccion_de_dos_prendas(self):
         pagina = self.page
-        expect(pagina.locator(".stages canvas")).to_have_count(6)
-        expect(pagina.locator("#app canvas")).to_have_count(8)
-        expect(pagina.locator("#ranks tr")).to_have_count(10)
-        for element in pagina.locator(".stages canvas, #ranks, #truth, #maximum").all():
-            expect(element).to_be_visible()
-        primera = pagina.locator("#ranks tr").first
-        expect(primera.locator("td")).to_have_text(["Camisa", "1,92", "65,8 %"])
-        pagina.locator("#sampleId").fill("40")
-        expect(primera.locator("td").first).to_have_text("Polera/top")
-        expect(primera.locator("td").last).to_have_text("85,7 %")
-        expect(pagina.locator("#truth")).to_have_text("Camisa")
-        expect(pagina.locator("#verdict")).to_have_text("La red se equivocó.")
-
-    def test_tapar_y_restaurar_el_centro(self):
-        pagina = self.page
-        scores = pagina.locator("#ranks").inner_text()
-        imagen = pagina.locator("#inputMap")
-        inicial = imagen.evaluate("canvas => canvas.toDataURL()")
-        pagina.locator("#mask").check()
-        expect(pagina.locator("#impact")).to_contain_text("65,8 %")
-        self.assertNotEqual(inicial, imagen.evaluate("canvas => canvas.toDataURL()"))
-        pagina.locator("#mask").uncheck()
-        self.assertEqual(scores, pagina.locator("#ranks").inner_text())
-        self.assertEqual(inicial, imagen.evaluate("canvas => canvas.toDataURL()"))
-        expect(pagina.locator("#impact")).to_be_hidden()
-
-    def test_animar_pausar_y_repetir_sin_cambiar_la_prediccion(self):
-        pagina = self.page
-        pagina.clock.install()
-        boton = pagina.locator("#play")
-        seleccion = pagina.locator("#secondMap + i")
-        marca = seleccion.get_attribute("style")
-        prediccion = pagina.locator("#ranks").inner_text()
-        boton.click()
-        pagina.clock.run_for(950)
-        boton.click()
-        expect(boton).to_have_text("Continuar")
-        actual = seleccion.get_attribute("style")
-        self.assertNotEqual(marca, actual)
-        pagina.clock.run_for(1100)
-        self.assertEqual(actual, seleccion.get_attribute("style"))
-        boton.click()
-        pagina.clock.run_for(15100)
-        expect(boton).to_have_text("Repetir")
-        self.assertEqual(prediccion, pagina.locator("#ranks").inner_text())
-
-    def test_indice_invalido_y_ultimo_ejemplo(self):
-        entrada = self.page.locator("#sampleId")
-        entrada.fill("10000")
-        expect(self.page.locator("#sampleError")).to_be_visible()
-        expect(self.page.locator("#truth")).to_have_text("Camisa")
-        entrada.fill("9999")
-        expect(self.page.locator("#sampleError")).to_be_hidden()
-        expect(self.page.locator("#truth")).to_have_text("Sandalia")
-
-    def test_elegir_zona_con_raton_y_teclado(self):
-        pagina = self.page
-        pagina.clock.install()
-        zona = pagina.locator("#zone")
-        imagen = pagina.locator("#inputMap")
-        clases = pagina.locator("#ranks").inner_text()
-        pagina.locator("#play").click()
-        imagen.click(position={"x": 2, "y": 2})
-        expect(zona).to_have_value("0")
-        expect(zona).to_be_focused()
-        expect(pagina.locator("#play")).to_have_attribute("aria-pressed", "false")
-        pagina.clock.run_for(1200)
-        expect(zona).to_have_value("0")
-        zona.press("ArrowUp")
-        zona.press("ArrowLeft")
-        expect(zona).to_have_value("0")
-        zona.press("ArrowRight")
-        zona.press("ArrowDown")
-        expect(zona).to_have_value("8")
-        expect(zona).to_have_attribute("aria-valuetext", "Fila 2, columna 2. Máximo " + pagina.locator("#maximum").inner_text())
-        zona.press("End")
-        zona.press("ArrowRight")
-        zona.press("ArrowDown")
-        expect(zona).to_have_value("48")
-        self.assertEqual(clases, pagina.locator("#ranks").inner_text())
-
-    def test_filtros_visibles_conservan_region_y_prediccion(self):
-        pagina = self.page
-        expect(pagina.locator(".op h4")).to_have_text([
-            "Conv2d 1", "ReLU 1", "MaxPool2d 1", "Conv2d 2", "ReLU 2", "MaxPool2d 2"
+        expect(pagina.locator("#route button")).to_have_text([
+            "Conv2d 1", "ReLU 1", "MaxPool 1", "Conv2d 2", "ReLU 2", "MaxPool 2",
+            "Flatten", "Linear", "Softmax"
         ])
-        expect(pagina.locator("#filter1 option")).to_have_count(16)
-        expect(pagina.locator("#filter2 option")).to_have_count(32)
-        zona = pagina.locator("#zone").input_value()
-        clases = pagina.locator("#ranks").inner_text()
-        for numero in (1, 2):
-            filtro = pagina.locator(f"#filter{numero}")
-            mapa = pagina.locator(f"#convMap{numero}")
-            antes = mapa.evaluate("canvas => canvas.toDataURL()")
-            siguiente = "1" if filtro.input_value() == "0" else "0"
-            filtro.select_option(siguiente)
-            self.assertNotEqual(antes, mapa.evaluate("canvas => canvas.toDataURL()"))
-            expect(pagina.locator("#zone")).to_have_value(zona)
-            self.assertEqual(clases, pagina.locator("#ranks").inner_text())
-        pagina.locator("#mask").check()
-        expect(pagina.locator("#filter2")).to_have_value(siguiente)
-        expect(pagina.locator("#zone")).to_have_value(zona)
+        expect(pagina.locator("#liveGuess")).to_contain_text("Camisa · 65,8 %")
+        pagina.get_by_role("button", name="Caso 40").click()
+        expect(pagina.locator("#liveGuess")).to_contain_text("Polera/top · 85,7 %")
+        pagina.locator("#reveal").click()
+        expect(pagina.locator("#actual")).to_contain_text("Camisa")
+        pagina.locator("#route button").last.click()
+        pagina.locator(".detail > summary").click()
+        expect(pagina.locator("#bars .prob")).to_have_count(10)
+        expect(pagina.locator("#bars .prob").first).to_contain_text("85,7 %")
+
+    def test_mascarilla_movil_y_restauracion(self):
+        pagina = self.page
+        original = pagina.locator("#liveGuess").inner_text()
+        lienzo = pagina.locator("#original")
+        pixeles = lienzo.evaluate("canvas => canvas.toDataURL()")
+        pagina.locator("#maskToggle").click()
+        expect(pagina.locator("#maskBox")).to_be_visible()
+        antes = pagina.locator("#maskBox").get_attribute("style")
+        lienzo.press("ArrowRight")
+        self.assertNotEqual(antes, pagina.locator("#maskBox").get_attribute("style"))
+        self.assertNotEqual(pixeles, lienzo.evaluate("canvas => canvas.toDataURL()"))
+        pagina.locator("#maskToggle").click()
+        self.assertEqual(pixeles, lienzo.evaluate("canvas => canvas.toDataURL()"))
+        expect(pagina.locator("#liveGuess")).to_have_text(original)
+
+    def test_pausa_y_continuacion_del_parche(self):
+        p = self.page
+        p.clock.install()
+        p.locator("#play").click()
+        p.clock.run_for(350)
+        expect(p.locator("#stepCaption")).to_have_text("Píxeles ÷ 255")
+        p.locator("#play").click()
+        imagen = p.locator("#motionLayer").evaluate("c => c.toDataURL()")
+        pos = p.locator("#position").input_value()
+        p.clock.run_for(2200)
+        self.assertEqual(imagen, p.locator("#motionLayer").evaluate("c => c.toDataURL()"))
+        expect(p.locator("#position")).to_have_value(pos)
+        p.locator("#play").click()
+        p.clock.run_for(810)
+        expect(p.locator("#stepCaption")).to_have_text("Pesos del filtro")
+        p.clock.run_for(550)
+        expect(p.locator("#stepCaption")).to_have_text("Productos")
+        expect(p.locator("#opFoot")).to_contain_text("sesgo")
+        p.clock.run_for(1150)
+        self.assertNotEqual(pos, p.locator("#position").input_value())
+
+    def test_terminar_el_recorrido_y_repetir(self):
+        p = self.page
+        p.clock.install()
+        p.locator("#speed").select_option("2")
+        p.locator("#play").click()
+        p.clock.run_for(45000)
+        expect(p.locator("#operationCount")).to_contain_text("Softmax · Operación 9 de 9")
+        expect(p.locator("#play")).to_have_attribute("aria-pressed", "false")
+        expect(p.locator("#opFoot")).to_have_text("Camisa")
+        p.locator("#play").click()
+        expect(p.locator("#operationCount")).to_contain_text("Conv2d 1")
+
+    def test_filtro_posicion_y_teclado(self):
+        p = self.page
+        p.locator("#route button").nth(3).click()
+        expect(p.locator("#sceneFilter option")).to_have_count(32)
+        p.locator("#sceneFilter").select_option(index=31)
+        p.locator("#scanInput").click(position={"x": 1, "y": 1})
+        expect(p.locator("#position")).to_have_value("0")
+        p.locator("#scanInput").press("ArrowRight")
+        expect(p.locator("#position")).to_have_value("1")
+        expect(p.locator("#resultSize")).to_contain_text("filtro 32")
+        p.locator("#sampleId").fill("10000")
+        p.locator("#sampleId").press("Enter")
+        expect(p.locator("#sampleNum")).to_have_text("#4")
+        p.locator("#sampleId").fill("9999")
+        p.locator("#sampleId").press("Enter")
+        expect(p.locator("#liveGuess")).to_contain_text("Sandalia")
+
+    def test_movimiento_reducido_conserva_el_calculo(self):
+        p = self.page
+        p.emulate_media(reduced_motion="reduce")
+        p.clock.install()
+        p.locator("#play").click()
+        p.clock.run_for(350)
+        lienzo = p.locator("#motionLayer")
+        self.assertTrue(lienzo.evaluate("c => !c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some(x => x)"))
+        p.clock.run_for(1400)
+        expect(p.locator("#stepCaption")).to_have_text("Productos")
