@@ -6,7 +6,7 @@ Proyecto final de Deep Learning de la UMSS. Una red convolucional entrenada con 
 
 ## Probar la demo
 
-Abre `demo/Explorador_CNN.html` desde la carpeta extraída. La imagen, los dos bloques, el vector y la predicción aparecen juntos. El marco amarillo indica qué zona de la prenda influye en la casilla elegida del segundo bloque. El cálculo de MaxPool muestra cuál de cuatro valores llega al vector.
+Abre `demo/Explorador_CNN.html` desde la carpeta extraída. La imagen, los dos bloques, el vector y la predicción aparecen juntos. Toca o haz clic en la prenda para detenerte en una zona. También puedes llegar a la imagen con el tabulador y moverte con las flechas. El marco amarillo indica qué zona de la prenda influye en la casilla elegida del segundo bloque. El cálculo de MaxPool muestra cuál de cuatro valores llega al vector.
 
 Escribe un índice de 0 a 9999 en **Prenda n.º**, usa **Animar** para mover el marco o activa **Tapar centro** para comparar el resultado con la imagen original. Las diez probabilidades y la etiqueta real se actualizan en la misma pantalla. La demo funciona sin conexión y sin instalar Python.
 

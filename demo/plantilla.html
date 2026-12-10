@@ -17,6 +17,8 @@ button{cursor:pointer}.play{border:0;border-radius:6px;background:var(--green);c
 .stage{position:relative;min-width:0}.stage:not(:last-child)::after{content:"→";position:absolute;top:clamp(36px,5vw,78px);right:calc(clamp(14px,2.2vw,34px)*-.85);font-size:18px;color:#577569}
 .stageArt{position:relative;background:#101d1a;aspect-ratio:1;max-height:200px;border-radius:5px;overflow:hidden}
 .stageArt canvas{display:block;width:100%;height:100%;image-rendering:pixelated}.stageArt i{position:absolute;border:2px solid var(--amber);box-shadow:0 0 0 1px #101b17;pointer-events:none}
+#inputMap{cursor:crosshair}.regionPicker{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
+.stageArt:has(.regionPicker:focus-visible){outline:3px solid #a15012;outline-offset:3px}
 .stage h3{margin:11px 0 3px}.shape{font:600 clamp(12px,1.05vw,15px)/1.4 var(--mono);color:var(--green)}.stage p{font-size:14px;line-height:1.4;margin-top:5px;color:var(--muted)}
 .example{border-block:1px solid var(--rule);padding:14px 0;display:flex;align-items:center;justify-content:space-between;gap:18px}.example p{margin-top:5px;font-size:14px;color:var(--muted);max-width:45ch}
 .calculation{display:flex;flex:none;gap:9px;align-items:center;font:600 16px/1.15 var(--mono);white-space:nowrap}.quartet{display:grid;grid-template-columns:repeat(2,max-content);gap:3px}.quartet span,.maximum{min-width:4.6ch;text-align:center;padding:6px;background:#e2e7df;border-radius:3px}.quartet .chosen{background:#ffe3a1}.maximum{font-size:20px;background:#d1e5d7;color:#134c34}
@@ -53,9 +55,9 @@ footer{color:var(--muted);font-size:12px;margin-top:18px}a{color:var(--green)}
 <noscript>Activa JavaScript para calcular la predicción.</noscript>
 <div class="board" id="app" hidden>
 <section class="flow" aria-labelledby="flowTitle"><h2 id="flowTitle">Cómo lee la imagen la red</h2>
-<p class="intro">En cada bloque se ve un mapa. Los tonos claros indican mayor activación y el marco amarillo conecta la misma zona.</p>
+<p class="intro">Toca una zona de la prenda y sigue el marco amarillo. En los mapas, los tonos claros indican mayor activación.</p>
 <ol class="stages">
-<li class="stage"><div class="stageArt"><canvas id="inputMap" role="img" aria-label="Imagen de entrada en escala de grises"></canvas><i aria-hidden="true"></i></div>
+<li class="stage"><div class="stageArt"><canvas id="inputMap" role="img" aria-label="Imagen de entrada en escala de grises"></canvas><i aria-hidden="true"></i><input type="range" class="regionPicker" id="zone" min="0" max="48" value="0" aria-label="Zona de la prenda. Usa las flechas para elegir fila y columna."></div>
 <h3>Entrada</h3><div class="shape">28 × 28 píxeles</div><p>La red divide cada intensidad por 255 para trabajar con valores de 0 a 1.</p></li>
 <li class="stage"><div class="stageArt"><canvas id="firstMap" role="img" aria-label="Un mapa del primer bloque después de MaxPool"></canvas><i aria-hidden="true"></i></div>
 <h3>Bloque 1</h3><div class="shape" id="firstShape"></div><p>Los filtros buscan patrones locales. ReLU conserva las respuestas positivas y MaxPool reduce el tamaño.</p></li>
@@ -236,6 +238,8 @@ function showCell(pos){
     const span=$("quartet").children[i];span.textContent=fmt(value,decimals);span.classList.toggle("chosen",value===max);
   });
   $("maximum").textContent=fmt(max,decimals);
+  $("zone").value=pos;
+  $("zone").setAttribute("aria-valuetext","Fila "+(r+1)+", columna "+(c+1)+". Máximo "+fmt(max,decimals));
 }
 function paintResult(){
   const ranked=state.probs.map((prob,i)=>({prob,i})).sort((a,b)=>b.prob-a.prob);
@@ -304,6 +308,26 @@ function readSample(){
   if(valid && i!==sampleIndex)showSample(i);
 }
 function bindControls(){
+  const image=$("inputMap"), picker=$("zone");
+  function selectZone(pos){
+    walked=0;stopAnimation();showCell(pos);
+  }
+  image.onclick=event=>{
+    const bounds=image.getBoundingClientRect();
+    const column=Math.min(6,Math.max(0,Math.floor(7*(event.clientX-bounds.left)/bounds.width)));
+    const row=Math.min(6,Math.max(0,Math.floor(7*(event.clientY-bounds.top)/bounds.height)));
+    selectZone(row*7+column);
+    picker.focus({preventScroll:true});
+  };
+  picker.oninput=()=>selectZone(picker.valueAsNumber);
+  picker.onkeydown=event=>{
+    const row=Math.floor(cellIndex/7),column=cellIndex%7;
+    const next={
+      ArrowUp:Math.max(0,row-1)*7+column,ArrowDown:Math.min(6,row+1)*7+column,
+      ArrowLeft:row*7+Math.max(0,column-1),ArrowRight:row*7+Math.min(6,column+1)
+    };
+    if(Object.hasOwn(next,event.key)){event.preventDefault();selectZone(next[event.key]);}
+  };
   $("controls").onsubmit=e=>{e.preventDefault();readSample();};
   $("sampleId").oninput=()=>{clearTimeout(inputTimer);inputTimer=setTimeout(readSample,220);};
   $("sampleId").onchange=readSample;
