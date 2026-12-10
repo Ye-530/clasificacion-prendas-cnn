@@ -6,13 +6,13 @@ Proyecto final de Deep Learning de la UMSS. Una red convolucional entrenada con 
 
 ## Probar la demo
 
-Abre `demo/Explorador_CNN.html` desde la carpeta extraída. Pulsa **Animar la red** para recorrer las nueve operaciones en unos 27 segundos a 1×. La animación llena todos los mapas de cada capa, se detiene brevemente en un cálculo real y muestra qué recibe la siguiente operación. La tira de miniaturas muestra los 16 o 32 mapas en paralelo. Al final aparecen las diez probabilidades y la clase ganadora.
+Abre `demo/Explorador_CNN.html` desde la carpeta extraída. **Animar la red** recorre las nueve operaciones en 21,6 segundos a 1×. La línea dorada indica el avance de la operación actual. En las capas convolucionales, la tira inferior muestra cómo se llenan los 16 o 32 mapas a la vez.
 
-**Pausar** permite leer los números del instante elegido. El deslizador sirve para explorar otra posición. Al elegir una miniatura, **Animar desde aquí** inicia esa capa por su primera posición. **Al inicio** vuelve a Conv2d 1 y **Repetir recorrido** reproduce de nuevo la inferencia completa.
+**Toca o arrastra** sobre la entrada o la salida para escoger una posición. Al soltar verás cómo se obtiene ese valor. En Conv2d, el marco celeste señala el parche y el amarillo marca su respuesta. **Ver cálculo** repite el detalle y **Continuar** retoma el recorrido donde lo dejaste. También puedes usar las flechas sobre los mapas y pulsar Intro para ver el cálculo. Para comparar filtros durante el barrido, pulsa una miniatura de la tira inferior o usa el selector **Filtro**.
 
 El panel lateral permite elegir una prenda, revelar la etiqueta o tapar una región. **Inspeccionar una capa** abre la galería de filtros y los cálculos detallados debajo del recorrido. El explorador se puede usar sin conexión y sin instalar Python.
 
-La entrega preparada para llevar a clase está disponible como `Entrega_Final_Prendas.zip`. [Descargar el ZIP de la entrega](https://github.com/Ye-530/clasificacion-prendas-cnn/releases/latest/download/Entrega_Final_Prendas.zip) · [Video del recorrido completo con la prenda 4](https://github.com/Ye-530/clasificacion-prendas-cnn/releases/download/v1.8/Recorrido_CNN.mp4)
+La entrega preparada para llevar a clase está disponible como `Entrega_Final_Prendas.zip`. [Descargar el ZIP de la entrega](https://github.com/Ye-530/clasificacion-prendas-cnn/releases/latest/download/Entrega_Final_Prendas.zip) · [Video del recorrido completo con la prenda 4](https://github.com/Ye-530/clasificacion-prendas-cnn/releases/download/v1.9/Recorrido_CNN.mp4)
 
 Para la exposición, compara los casos **4** y **40**. Ambos tienen la etiqueta real *Camisa* y la red les asigna categorías distintas. [Guía de exposición](Guia_de_exposicion.pdf)
 

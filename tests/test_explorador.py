@@ -1,5 +1,6 @@
 """Pruebas del explorador local con Playwright y Chromium."""
 import os
+from datetime import datetime
 import unittest
 from pathlib import Path
 
@@ -66,38 +67,88 @@ class ExploradorDePrendas(unittest.TestCase):
         self.assertEqual(salida, p.locator("#scanOutput").evaluate("c => c.toDataURL()"))
         p.locator("#play").click()
         p.clock.run_for(400)
-        expect(p.locator("#stepCaption")).to_have_text("Píxeles ÷ 255")
-        p.clock.run_for(770)
-        expect(p.locator("#stepCaption")).to_have_text("Productos")
-        expect(p.locator("#opFoot")).to_contain_text("sesgo")
-        p.clock.run_for(2200)
-        expect(p.locator("#position")).to_have_value("783")
-        expect(p.locator("#filmStatus")).to_contain_text("16 mapas de 28 × 28")
+        self.assertGreater(int(p.locator("#position").input_value()), int(pos) + 90)
+        expect(p.locator("#stepCaption")).to_have_text("Pesos del filtro")
 
-    def test_las_nueve_salidas_se_completan_antes_de_avanzar(self):
+    def test_avance_uniforme_y_nueve_salidas_completas(self):
         p = self.page
-        p.clock.install()
-        p.locator("#play").click()
-        # Incluye el tiempo necesario para leer el ejemplo y la salida completa en cada capa.
-        limites = [783, 783, 195, 195, 195, 48, 1567, 1567, 9]
-        completadas = {}
-        anterior = {}
-        for _ in range(125):
-            p.clock.run_for(250)
-            k, fase, pos, activo = p.evaluate("[scope.k, phase, frame, playing]")
-            if not activo:
-                break
-            self.assertGreaterEqual(pos, anterior.get(k, 0))
-            anterior[k] = pos
-            if fase == "listo":
-                completadas[k] = pos
-        self.assertEqual(completadas, dict(enumerate(limites)))
+        p.clock.install(time=datetime(2026, 1, 1, 12))
+        p.clock.pause_at(datetime(2026, 1, 1, 12, 1))
+        # Observa los mismos cuadros que el navegador llega a presentar.
+        p.evaluate("""() => {
+          window.ultimos = new Map();
+          document.querySelector("#play").click();
+          function observe(){
+            if(!playing)return;
+            ultimos.set(scope.k, frame);
+            requestAnimationFrame(observe);
+          }
+          requestAnimationFrame(observe);
+        }""")
+        for k in range(9):
+            for quarter in range(1, 5):
+                # La última muestra se toma justo antes de pasar a la siguiente operación.
+                p.clock.run_for(600 if quarter < 4 else 460)
+                capa, proporcion = p.evaluate("[scope.k, (frame + 1) / scope.count]")
+                self.assertEqual(capa, k)
+                self.assertAlmostEqual(proporcion, min(quarter / 4, .94), delta=.11)
+            p.clock.run_for(140)
+        p.clock.run_for(60)
+        self.assertEqual(p.evaluate("Array.from(ultimos.values())"),
+                         [783, 783, 195, 195, 195, 48, 1567, 1567, 9])
         expect(p.locator("#route [data-done]")).to_have_count(9)
         expect(p.locator("#filmStatus")).to_have_text("Recorrido completo · Camisa · 65,8 %")
         expect(p.locator("#play")).to_have_text("↻ Repetir recorrido")
         p.locator("#play").click()
         expect(p.locator("#operationCount")).to_contain_text("Conv2d 1")
         expect(p.locator("#route [data-done]")).to_have_count(0)
+
+    def test_arrastrar_ver_calculo_y_retomar_desde_la_seleccion(self):
+        p = self.page
+        p.clock.install()
+        p.locator("#play").click()
+        p.clock.run_for(320)
+        mapa = p.locator("#scanOutput")
+        rect = mapa.bounding_box()
+        def punto(x, y):
+            return (rect["x"] + x * rect["width"], rect["y"] + y * rect["height"])
+        p.mouse.move(*punto(.12, .2))
+        p.mouse.down()
+        p.mouse.move(*punto(.63, .69), steps=5)
+        p.mouse.up()
+        pos = 19 * 28 + 17
+        expect(p.locator("#position")).to_have_value(str(pos))
+        expect(p.locator("#play")).to_have_text("▶ Continuar")
+        p.clock.run_for(600)
+        expect(p.locator("#stepCaption")).to_have_text("Pesos del filtro")
+        p.clock.run_for(1020)
+        expect(p.locator("#stepCaption")).to_have_text("Productos")
+        expect(p.locator("#opFoot")).to_contain_text("sesgo")
+        expect(p.locator("#position")).to_have_value(str(pos))
+        p.locator("#play").click()
+        p.clock.run_for(125)
+        resumed = int(p.locator("#position").input_value())
+        self.assertLess(pos, resumed)
+        self.assertLess(resumed, pos + 65)
+
+    def test_cambiar_filtro_durante_barrido_y_explorar_linear(self):
+        p = self.page
+        p.clock.install()
+        p.locator("#route button").nth(3).click()
+        p.locator("#play").click()
+        p.clock.run_for(900)
+        before = int(p.locator("#position").input_value())
+        bank = p.locator("#channelBank")
+        box = bank.bounding_box()
+        bank.click(position={"x": int(box["width"]*.97), "y": int(box["height"]*.75)})
+        expect(p.locator("#sceneFilter")).to_have_value("31")
+        expect(p.locator("#play")).to_have_attribute("aria-pressed","true")
+        p.clock.run_for(160)
+        self.assertGreater(int(p.locator("#position").input_value()),before)
+        p.locator("#route button").nth(7).click()
+        p.locator("#scanOutput").click(position={"x":20,"y":5})
+        self.assertEqual(p.evaluate("scope.top"),0)
+        expect(p.locator("#opFoot")).to_contain_text("Polera/top")
 
     def test_filtro_posicion_y_teclado(self):
         p = self.page
@@ -124,5 +175,6 @@ class ExploradorDePrendas(unittest.TestCase):
         p.clock.run_for(350)
         lienzo = p.locator("#motionLayer")
         self.assertTrue(lienzo.evaluate("c => !c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some(x => x)"))
-        p.clock.run_for(1400)
+        p.locator("#inspectFrame").click()
+        expect(p.locator("#play")).to_have_text("▶ Continuar")
         expect(p.locator("#stepCaption")).to_have_text("Productos")

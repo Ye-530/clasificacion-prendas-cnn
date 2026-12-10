@@ -50,10 +50,17 @@ nav{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:15px;border:1
 #filmStatus{font-size:14px;font-weight:650;color:#e2eff5;line-height:1.3;flex:1 1 210px}
 .bank{display:flex;align-items:center;gap:6px}.bank small{color:#bbccd8;font-size:12px}.bank canvas{width:min(200px,35vw);height:auto;max-height:42px;image-rendering:pixelated}
 #route button[data-done]{border-top-color:#85c8bf}#route button[aria-current=step]{border-top-color:var(--gold)}
+.scene #scanInput,.scene #scanOutput{cursor:crosshair;touch-action:none}
+#scanOutput:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#channelBank{cursor:pointer}
+#route button{position:relative}
+#route [aria-current=step]::after{content:"";position:absolute;top:-3px;left:0;right:0;height:3px;background:var(--gold);transform-origin:left;transform:scaleX(var(--avance,0))}
+#route[data-running] button[aria-current=step]{border-top-color:#52677e}
+#filmStatus,#positionText,#opFoot{font-variant-numeric:tabular-nums}
 </style>
 </head><body><main class="wrap">
 <header><strong>Laboratorio de Deep Learning</strong><span>Fashion-MNIST · UMSS</span></header>
-<h1>Explorador de capas</h1><p class="lead">Pulsa «Animar la red» para seguir el recorrido completo. Cada capa muestra un cálculo y termina de llenar su salida antes de pasar a la siguiente.</p>
+<h1>Explorador de capas</h1><p class="lead">Sigue una prenda a través de nueve operaciones. Toca o arrastra en los mapas para elegir qué cálculo ver.</p>
 <p id="loading" role="status">Cargando las imágenes y los pesos del modelo…</p>
 <p id="recovery" hidden><a href="./Explorador_CNN.html">Abrir la demo con los datos incluidos</a>. Si el archivo está incompleto, vuelve a extraer la carpeta <code>demo</code> del ZIP.</p>
 <noscript>La interacción necesita JavaScript. Abre el archivo <code>demo/Explorador_CNN.html</code> en tu navegador.</noscript>
@@ -64,13 +71,14 @@ nav{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:15px;border:1
 <div id="route" class="route" aria-label="Saltar a una operación"></div>
 <div class="scene" id="scene"><canvas id="motionLayer" aria-hidden="true"></canvas><figure><figcaption id="inputTitle"></figcaption><canvas id="scanInput" tabindex="0" aria-describedby="positionText" width="224" height="224" aria-label="Entrada de la operación y región seleccionada"></canvas><small id="inputSize"></small></figure>
 <div class="operator"><span id="opName"></span><select id="kernelView" aria-label="Qué mostrar en la ventana de convolución"><option value="guided">Paso a paso</option><option value="weights">Pesos</option><option value="patch">Entrada</option><option value="products">Productos</option></select><div id="stepCaption"></div><div id="opValues"></div><small id="opFoot"></small></div>
-<figure><figcaption id="resultTitle"></figcaption><canvas id="scanOutput" width="224" height="224" aria-label="Salida y avance del cálculo"></canvas><small id="resultSize"></small></figure></div>
+<figure><figcaption id="resultTitle"></figcaption><canvas id="scanOutput" tabindex="0" aria-describedby="positionText" width="224" height="224" aria-label="Salida y avance del cálculo"></canvas><small id="resultSize"></small></figure></div>
 <p id="sceneNote" class="sceneNote"></p>
-<div class="filmStatus"><span id="filmStatus"></span><div class="bank" id="bank"><small id="bankSize"></small><canvas id="channelBank" role="img" aria-label="Mapas de salida de todos los filtros"></canvas></div></div>
+<div class="filmStatus"><span id="filmStatus"></span><div class="bank" id="bank"><small id="bankSize"></small><canvas id="channelBank" title="Elige un filtro de la tira. También puedes usar el selector Filtro." role="img" aria-label="Mapas de salida de todos los filtros"></canvas></div></div>
 <div class="transport"><label for="position" id="positionLabel">Posición del filtro</label><output id="positionText" for="position"></output>
 <input id="position" type="range" min="0" step="1" value="0">
 <div class="playOptions"><label id="filterLabel" for="sceneFilter">Filtro <select id="sceneFilter"></select></label>
 <label for="speed">Velocidad <select id="speed"><option value=".5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+<button id="inspectFrame" type="button">Ver cálculo</button>
 <button id="resetFilm" type="button">↺ Al inicio</button></div></div>
 </section>
 <aside class="left"><div class="source"><div class="sourceHead"><h2>Imagen de entrada</h2><span id="sampleNum"></span></div>
@@ -327,10 +335,7 @@ function renderMaps(){
     btn.type="button";btn.className="thumb";btn.setAttribute("aria-label","Ver filtro "+(f+1));btn.setAttribute("aria-pressed",channel===f);
     number.textContent=f+1;btn.append(img,number);gallery.append(btn);
     paint(img,values.subarray(f*side*side,(f+1)*side*side),side,side,extent);
-    btn.onclick=()=>{channel=f;
-      for(const [j,other] of [...gallery.children].entries())other.setAttribute("aria-pressed",j===f);
-      pauseFilm();$("mapTitle").textContent="Filtro "+(f+1)+" · "+side+" × "+side;showPixel();prepareScene();
-    };
+    btn.onclick=()=>chooseFilter(f);
   }
   showPixel();
 }
@@ -387,15 +392,15 @@ function bind(){
   };
   $("next").onclick=()=>goStage(Math.min(3,stage+1));$("prev").onclick=()=>goStage(Math.max(0,stage-1));
   for(let i=0;i<data.filtros;i++)$("inChannel").add(new Option(String(i+1),String(i)));
-  $("inChannel").onchange=()=>{pauseFilm();inspectKernel();if(stage===1 && mode===0)prepareScene();};$("kernelDetail").ontoggle=inspectKernel;
-  $("flatIndex").oninput=()=>{pauseFilm();flatDetail();if(stage===2)showFrame(Number($("flatIndex").value));};
+  $("inChannel").onchange=()=>{const pos=frame;inspectKernel();if(stage===1 && mode===0){prepareScene();seekTo(pos);}};$("kernelDetail").ontoggle=inspectKernel;
+  $("flatIndex").oninput=()=>{if(stage===2)seekTo(Number($("flatIndex").value));};
   $("large").onclick=e=>{const box=$("large").getBoundingClientRect(),{side}=valuesAt();
     row=Math.min(side-1,Math.floor((e.clientY-box.top)*side/box.height));
-    column=Math.min(side-1,Math.floor((e.clientX-box.left)*side/box.width));pauseFilm();showPixel();showFrame(row*side+column);
+    column=Math.min(side-1,Math.floor((e.clientX-box.left)*side/box.width));seekTo(row*side+column);
   };
   $("large").onkeydown=e=>{
     const v={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]}[e.key];
-    if(!v)return;e.preventDefault();const {side}=valuesAt();row=Math.max(0,Math.min(row+v[0],side-1));column=Math.max(0,Math.min(column+v[1],side-1));pauseFilm();showPixel();showFrame(row*side+column);
+    if(!v)return;e.preventDefault();const {side}=valuesAt();row=Math.max(0,Math.min(row+v[0],side-1));column=Math.max(0,Math.min(column+v[1],side-1));seekTo(row*side+column);
   };
 }
 const operations=[
@@ -404,7 +409,8 @@ const operations=[
   ["Flatten","Los mapas forman un vector"],["Linear","Cada valor aporta a la puntuación"],["Softmax","La red compara diez categorías"]
 ];
 let softmaxView=false, scope, frame=0, playing=false, raf=0, finishedFilm=false;
-let film=null, lastTime=0, phase="quieta";
+let film=null, lastTime=0, phase="quieta", detailRaf=0;
+const layerDuration=2400; // Milisegundos de exposición por operación a velocidad 1×.
 const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)");
 const gold="#ffce76", cyan="#95e9e9";
 const opIndex=()=>stage<2?stage*3+mode:stage===2?6:softmaxView?8:7;
@@ -579,9 +585,11 @@ function cells(items,cols,highlight=-1,weightsView=false){
   if(grid.children.length!==items.length){
     grid.replaceChildren(...items.map(()=>document.createElement("span")));
   }
-  grid.style.gridTemplateColumns="repeat("+cols+",1fr)";
+  const columns="repeat("+cols+", 1fr)";
+  if(grid.style.gridTemplateColumns!==columns)grid.style.gridTemplateColumns=columns;
   items.forEach((item,i)=>{
-    const el=grid.children[i];el.textContent=typeof item==="number"?fmt(item,2):item;
+    const el=grid.children[i],label=typeof item==="number"?fmt(item,2):item;
+    if(el.textContent!==label)el.textContent=label;
     el.className=i===highlight?"winner":weightsView?(item<0?"weightNeg":"weightPos"):items.length===1?"single":"";
   });
 }
@@ -599,11 +607,9 @@ function showFrame(pos){
     paintBank(until===null?s.count-1:until);
     left=s.b.size+" × "+s.b.size+(stage===0 && mode===0?" · gris":" · 1 mapa");right=s.side+" × "+s.side+" · filtro "+(channel+1);
     where="Fila "+row+" · col. "+column;
-    if(sweeping){
-      const name=["Convolución","Activación","Reducción"][mode];
-      $("stepCaption").textContent=name;
-      cells([["3 × 3","máx(0, x)","2 × 2"][mode]],1);
-      foot=["El filtro aplica los mismos pesos","Se conservan los valores positivos","Una salida por cada cuatro entradas"][mode];
+    if(sweeping && mode===1){
+      $("stepCaption").textContent="Activación";
+      cells(["máx(0, x)"],1);foot="Entrada "+fmt(s.inputs[frame],2)+" → "+fmt(s.outputs[frame],2);
     }else if(mode===0){
       const start=(channel*s.cin+s.chIn)*9, kernel=weights["conv"+(stage+1)+".weight"];
       const choice=$("kernelView").value;
@@ -661,59 +667,48 @@ function updatePlay(){
 function clearMotion(){
   const layer=$("motionLayer");layer.getContext("2d").clearRect(0,0,layer.width,layer.height);
 }
+function stopDetail(){
+  cancelAnimationFrame(detailRaf);detailRaf=0;clearMotion();
+}
+function setPhase(value){
+  phase=value;$("scene").dataset.phase=value;
+}
 function pauseFilm(keep=false){
-  if(!keep){finishedFilm=false;for(const btn of $("route").children)btn.removeAttribute("data-done");}
-  cancelAnimationFrame(raf);playing=false;
-  if(!keep){film=null;phase="quieta";delete $("scene").dataset.phase;clearMotion();}
-  else if(film && phase==="barrido"){showFrame(frame);writeStatus();}
+  cancelAnimationFrame(raf);stopDetail();playing=false;
+  if(!keep){
+    finishedFilm=false;film=null;setPhase("quieta");
+    $("route").removeAttribute("data-running");
+    for(const btn of $("route").children){
+      btn.removeAttribute("data-done");btn.style.removeProperty("--avance");
+    }
+  }else if(film){
+    setPhase("barrido");showFrame(frame);writeStatus();
+  }
   updatePlay();
 }
-// Se dibuja el prefijo completo de cada tensor en cada refresco. El reloj controla el ritmo, no la cobertura.
-const sweepTimes=[2150,1400,1550,1950,1300,1350,1650,1900,1750];
-const exampleTimes=[1450,850,950,1250,650,850,700,850,650];
-const handoffTime=420;
-function examplePosition(s){
-  if(s.k===8)return winner(state);
-  const start=Math.floor(s.count*.20),end=Math.ceil(s.count*.80);
-  let best=start,score=-Infinity;
-  for(let i=start;i<end;i++){
-    let value;
-    if(s.k===6)value=state.flat[i];
-    else if(s.k===7)value=Math.abs(state.flat[i]*weights["fc.weight"][s.top*s.count+i]);
-    else if(mode===1)value=-s.inputs[i];
-    else if(mode===2){
-      const group=poolBlock(s.b.relu,s.b.size,channel,Math.floor(i/s.side),i%s.side);
-      value=Math.max(...group)-Math.min(...group);
-    }else value=Math.abs(s.outputs[i]);
-    if(value>score){score=value;best=i;}
-  }
-  return best;
-}
-function beginOperation(){
-  film={elapsed:0,example:examplePosition(scope)};
-  phase="barrido";$("scene").dataset.phase=phase;
-  showFrame(0);writeStatus();
+function beginOperation(elapsed=0){
+  film={elapsed};setPhase("barrido");
+  $("route").setAttribute("data-running","");
+  drawClock();
 }
 function writeStatus(){
-  const k=scope.k;
-  if(phase==="listo"){
-    const result=stage<2?scope.b.cout+" mapas de "+scope.side+" × "+scope.side:k===6?scope.count+" valores ordenados":k===7?"10 logits finales":"10 probabilidades";
-    $("filmStatus").textContent=result+(k<8?" → "+operations[k+1][0]:" · "+data.clases[winner(state)]);
-  }else if(phase!=="barrido"){
-    $("filmStatus").textContent=k<6?"Cálculo de una casilla del mapa":k===6?"Un valor del mapa pasa al vector":k===7?"Aporte de una característica a la puntuación":"Probabilidad de "+data.clases[frame];
-  }else{
-    const unit=k<6?"posiciones por mapa":k===6?"valores ordenados":k===7?"características acumuladas":"clases mostradas";
-    $("filmStatus").textContent=(frame+1)+" / "+scope.count+" "+unit;
-  }
+  const unit=scope.k<6?"posiciones por mapa":scope.k===6?"valores ordenados":scope.k===7?"características acumuladas":"clases mostradas";
+  $("filmStatus").textContent=(playing?"":"En pausa · ")+(frame+1)+" / "+scope.count+" "+unit;
+}
+function drawClock(){
+  const progress=Math.min(1,film.elapsed/layerDuration);
+  $("route").children[scope.k].style.setProperty("--avance",progress);
+  showFrame(Math.min(scope.count-1,Math.floor(progress*scope.count)));writeStatus();
 }
 function nextOperation(){
-  $("route").children[scope.k].setAttribute("data-done","");
+  const current=$("route").children[scope.k];
+  current.setAttribute("data-done","");current.style.setProperty("--avance",1);
   if(scope.k===8){
-    playing=false;finishedFilm=true;film=null;phase="quieta";
-    delete $("scene").dataset.phase;clearMotion();showFrame(scope.top);updatePlay();return;
+    playing=false;finishedFilm=true;film=null;setPhase("quieta");clearMotion();
+    $("route").removeAttribute("data-running");showFrame(scope.top);updatePlay();return;
   }
-  const next=scope.k+1;
-  phase="quieta";clearMotion();selectOperation(next);beginOperation();
+  const carry=film.elapsed-layerDuration;
+  selectOperation(scope.k+1);beginOperation(carry);
 }
 function sampleGeometry(){
   const s=scope;
@@ -769,33 +764,88 @@ function drawTransfer(progress){
 function advance(now){
   if(!playing)return;
   film.elapsed+=Math.max(0,now-lastTime)*Number($("speed").value);lastTime=now;
-  const k=scope.k, sweep=sweepTimes[k],exampleTime=exampleTimes[k],last=scope.count-1;
-  const exampleStart=sweep*film.example/last,afterExample=exampleStart+exampleTime;
-  let pos, nextPhase, transfer=null;
-  if(film.elapsed>=sweep+exampleTime){
-    // Conservar una imagen completa al menos un refresco, incluso si el navegador se retrasó.
-    if(phase==="listo" && film.elapsed>=sweep+exampleTime+handoffTime){
-      nextOperation();if(playing)raf=requestAnimationFrame(advance);return;
-    }
-    pos=last;nextPhase="listo";
-  }else if(film.elapsed>=exampleStart && film.elapsed<afterExample){
-    pos=film.example;transfer=(film.elapsed-exampleStart)/exampleTime;
-    nextPhase=transfer<.26?"entrada":transfer<.50?"pesos":transfer<.70?"productos":transfer<.88?"envio":"salida";
-  }else{
-    const scanned=film.elapsed<exampleStart?film.elapsed:film.elapsed-exampleTime;
-    pos=Math.min(last,Math.floor(last*scanned/sweep));nextPhase="barrido";
-    if(reducedMotion.matches && k!==8){
-      const group=k<6?scope.side:k===6?49:64;
-      const grouped=Math.floor(pos/group)*group;
-      pos=scanned>=exampleStart?Math.max(film.example,grouped):grouped;
-    }
+  if(film.elapsed>=layerDuration && frame!==scope.count-1 && film.elapsed<2*layerDuration){
+    // Presenta la salida completa durante un refresco. El reloj sigue corriendo.
+    showFrame(scope.count-1);writeStatus();
+    $("route").children[scope.k].style.setProperty("--avance",1);
+    raf=requestAnimationFrame(advance);return;
   }
-  if(pos!==frame || nextPhase!==phase){
-    phase=nextPhase;$("scene").dataset.phase=phase;showFrame(pos);writeStatus();
-    if(stage<2 && document.querySelector(".detail").open && nextPhase!=="barrido")showPixel();
+  while(playing && film.elapsed>=layerDuration)nextOperation();
+  if(playing){
+    const progress=film.elapsed/layerDuration;
+    $("route").children[scope.k].style.setProperty("--avance",progress);
+    const pos=Math.floor(progress*scope.count);
+    if(pos!==frame){showFrame(pos);writeStatus();}
+    raf=requestAnimationFrame(advance);
   }
-  if(transfer!==null)drawTransfer(transfer);else clearMotion();
-  raf=requestAnimationFrame(advance);
+}
+function seekTo(position){
+  const pos=Math.max(0,Math.min(scope.count-1,position));
+  cancelAnimationFrame(raf);stopDetail();playing=false;finishedFilm=false;
+  for(let i=scope.k;i<operations.length;i++)$("route").children[i].removeAttribute("data-done");
+  $("route").setAttribute("data-running","");
+  film={elapsed:layerDuration*pos/scope.count};setPhase("barrido");
+  $("route").children[scope.k].style.setProperty("--avance",pos/scope.count);
+  showFrame(pos);writeStatus();updatePlay();
+  if(stage<2)showPixel();
+}
+function inspectCalculation(){
+  seekTo(frame);
+  if(stage<2 && mode===0)$("kernelView").value="guided";
+  if(reducedMotion.matches){
+    setPhase("salida");showFrame(frame);return;
+  }
+  const start=performance.now();
+  function tick(now){
+    const t=Math.min(1,(now-start)/1550);
+    const next=t<.26?"entrada":t<.50?"pesos":t<.70?"productos":t<.88?"envio":"salida";
+    if(next!==phase){setPhase(next);showFrame(frame);}
+    drawTransfer(t);
+    if(t<1)detailRaf=requestAnimationFrame(tick);
+    else{detailRaf=0;clearMotion();}
+  }
+  tick(start);
+}
+function chooseFilter(selected){
+  if(stage>=2 || selected===channel)return;
+  const pos=frame;stopDetail();if(film)setPhase("barrido");
+  channel=selected;renderMaps();prepareScene();showFrame(pos);
+  if(film)writeStatus();
+}
+function bindMap(id){
+  const canvas=$(id),output=id==="scanOutput";
+  function pick(e){
+    const rect=canvas.getBoundingClientRect();
+    const unit=(n,origin,size)=>Math.min(.999999,Math.max(0,(n-origin)/size));
+    const x=unit(e.clientX,rect.left,rect.width),y=unit(e.clientY,rect.top,rect.height);
+    const chartRow=Math.max(0,Math.min(data.clases.length-1,Math.floor((224*y-6)/21.2)));
+    let pos;
+    if(stage<2)pos=Math.floor(y*scope.side)*scope.side+Math.floor(x*scope.side);
+    else if(scope.k===6 && !output)pos=Math.floor(frame/49)*49+Math.floor(y*7)*7+Math.floor(x*7);
+    else if(scope.k===6 || (scope.k===7 && !output))pos=Math.floor(y*scope.depth)*49+Math.floor(x*49);
+    else if(scope.k===7){scope.top=chartRow;pos=frame;}
+    else pos=chartRow;
+    seekTo(pos);
+  }
+  canvas.onpointerdown=e=>{
+    if(!e.isPrimary || e.button!==0)return;
+    canvas.setPointerCapture(e.pointerId);pick(e);
+  };
+  canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId) && e.buttons)pick(e);};
+  canvas.onpointerup=e=>{
+    if(!canvas.hasPointerCapture(e.pointerId))return;
+    canvas.releasePointerCapture(e.pointerId);pick(e);
+    if(stage>=2 || mode!==0 || $("kernelView").value==="guided")inspectCalculation();
+  };
+  canvas.onkeydown=e=>{
+    if(e.key==="Enter" || e.key===" "){e.preventDefault();inspectCalculation();return;}
+    const width=stage<2?scope.side:scope.k===6 && !output?7:scope.k===8?1:49;
+    const delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:-width,ArrowDown:width}[e.key];
+    if(delta===undefined)return;
+    e.preventDefault();
+    if(output && scope.k===7){scope.top=Math.max(0,Math.min(9,scope.top+Math.sign(delta)));seekTo(frame);}
+    else seekTo(frame+delta);
+  };
 }
 function bindFilm(){
   operations.forEach(([short,title],i)=>{
@@ -806,26 +856,23 @@ function bindFilm(){
   $("play").onclick=()=>{
     if(playing){pauseFilm(true);if(stage<2)showPixel();return;}
     if(finishedFilm){pauseFilm();selectOperation(0);}
-    playing=true;if(!film)beginOperation();updatePlay();lastTime=performance.now();raf=requestAnimationFrame(advance);
+    stopDetail();playing=true;setPhase("barrido");
+    if(!film)beginOperation();else{showFrame(frame);writeStatus();}
+    updatePlay();lastTime=performance.now();raf=requestAnimationFrame(advance);
   };
-  $("position").oninput=()=>{pauseFilm();finishedFilm=false;showFrame(Number($("position").value));if(stage<2)showPixel();};
+  $("position").oninput=()=>seekTo(Number($("position").value));
+  $("inspectFrame").onclick=inspectCalculation;
   $("resetFilm").onclick=()=>{pauseFilm();selectOperation(0);};
-  $("kernelView").onchange=()=>{pauseFilm();showFrame(frame);showPixel();};
-  $("sceneFilter").onchange=()=>{pauseFilm();channel=Number($("sceneFilter").value);render();};
-  $("scanInput").onclick=e=>{
-    const rect=e.currentTarget.getBoundingClientRect(), u=Math.min(.99999,Math.max(0,(e.clientX-rect.left)/rect.width)),v=Math.min(.99999,Math.max(0,(e.clientY-rect.top)/rect.height));
-    pauseFilm();
-    if(stage<2){showFrame(Math.floor(v*scope.side)*scope.side+Math.floor(u*scope.side));showPixel();}
-    else if(stage===2)showFrame(Math.floor(frame/49)*49+Math.floor(v*7)*7+Math.floor(u*7));
-    else if(scope.k===7)showFrame(Math.floor(v*scope.depth)*49+Math.floor(u*49));
-    else showFrame(Math.max(0,Math.min(9,Math.floor((v*224-6)/21.2))));
+  $("kernelView").onchange=()=>seekTo(frame);
+  $("sceneFilter").onchange=()=>chooseFilter(Number($("sceneFilter").value));
+  $("channelBank").onclick=e=>{
+    const rect=e.currentTarget.getBoundingClientRect(),bank=scope.bank;
+    const col=Math.min(bank.columns-1,Math.floor((e.clientX-rect.left)*bank.columns/rect.width));
+    const rows=Math.ceil(bank.count/bank.columns);
+    const row=Math.min(rows-1,Math.floor((e.clientY-rect.top)*rows/rect.height));
+    chooseFilter(Math.min(bank.count-1,row*bank.columns+col));
   };
-  $("scanInput").onkeydown=e=>{
-    const width=stage<2?scope.side:scope.k===6?7:scope.k===7?49:1;
-    const delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:-width,ArrowDown:width}[e.key];
-    if(delta===undefined)return;
-    e.preventDefault();pauseFilm();finishedFilm=false;showFrame(frame+delta);if(stage<2)showPixel();
-  };
+  bindMap("scanInput");bindMap("scanOutput");
   $("maskToggle").onclick=()=>{
     if(!mask){setMask(10,8);$("original").focus({preventScroll:true});return;}
     pauseFilm();mask=null;editedImage=null;redrawExperiment(originalState);
@@ -841,7 +888,7 @@ function bindFilm(){
     const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
     if(mask && delta){e.preventDefault();setMask(mask.x+delta[0],mask.y+delta[1]);}
   };
-  document.addEventListener("visibilitychange",()=>{if(document.hidden && playing)pauseFilm(true);});
+  document.addEventListener("visibilitychange",()=>{if(document.hidden && (playing || detailRaf))pauseFilm(true);});
 }
 function start(){
   const raw=$("model-data").textContent.trim();
