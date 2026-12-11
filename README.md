@@ -6,7 +6,7 @@ Proyecto final de Deep Learning de la UMSS. Una red convolucional entrenada con 
 
 ## Guía para entender el proyecto desde cero
 
-La guía sigue dos camisas de prueba desde sus píxeles hasta la predicción. Incluye un cálculo de convolución con los pesos aprendidos, la función de pérdida, las métricas, la lectura de las 16 celdas de código y ejercicios resueltos. [Leer la guía ilustrada en PDF](output/pdf/Guia_del_proyecto_desde_cero.pdf)
+La guía conecta las clases del módulo con el clasificador de ropa. Sigue dos camisas desde los píxeles hasta la entropía cruzada, reproduce el primer paso de Adam y comprueba cómo el error llega a un filtro. Incluye gráficas, la interpretación de las 16 celdas y referencias a las diapositivas. [Leer la guía ilustrada en PDF](output/pdf/Guia_del_proyecto_desde_cero.pdf)
 
 ## Informe del proyecto
 
