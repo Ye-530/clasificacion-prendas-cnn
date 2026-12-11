@@ -4,6 +4,10 @@ Proyecto final de Deep Learning de la UMSS. Una red convolucional entrenada con 
 
 ![El explorador muestra los píxeles, los pesos y la respuesta del filtro en una escena, con la predicción a su lado](demo/vista-general.png)
 
+## Guía para entender el proyecto desde cero
+
+La guía sigue dos camisas de prueba desde sus píxeles hasta la predicción. Incluye un cálculo de convolución con los pesos aprendidos, la función de pérdida, las métricas, la lectura de las 16 celdas de código y ejercicios resueltos. [Leer la guía ilustrada en PDF](output/pdf/Guia_del_proyecto_desde_cero.pdf)
+
 ## Informe del proyecto
 
 El informe presenta el diseño de la CNN, la comparación de configuraciones y el análisis de errores. Las figuras 7 a 11 muestran las activaciones de las capas, las diferencias entre predicciones, el efecto de ocultar parte de una prenda y el cálculo de una convolución en el explorador. [Informe en PDF](Informe_final_clasificacion_de_prendas.pdf) · [Informe editable en Word](Informe_final_clasificacion_de_prendas.docx)
